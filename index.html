@@ -71,6 +71,7 @@ main{display:flex;flex-direction:column;gap:16px;padding-top:16px}
 .banner.ok{background:var(--ok-bg)} .banner.warn{background:var(--warn-bg)}
 label.f{display:flex;flex-direction:column;gap:4px;min-width:0}
 label.f > span{font-size:15px;font-weight:700;color:var(--muted)}
+.hint{display:block;font-size:13px;font-weight:400;color:var(--muted);line-height:1.45;margin-top:1px}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
 textarea{resize:vertical}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--aqua);flex:0 0 auto;margin:1px 0 0}
@@ -336,9 +337,9 @@ function homeHTML(){
   ${(r==='madab'||r==='rakaz')&&C.me?'':`  <section class="card"><header><h2>מי המד"ב/ית שלי?</h2></header>
     <p class="small muted">נשמר פעם אחת, וכל פעולה נשלחת אליו/ה בוואטסאפ בלחיצה.</p>
     <div class="grid">
-      ${C.me?'':`<label class="f"><span>השם שלי</span><input id="me" data-st="me" value="${esc(ST.me)}" autocomplete="given-name"></label>`}
-      <label class="f"><span>שם המד"ב/ית</span><input id="madn" data-st="mad.name" value="${esc(ST.mad.name)}"></label>
-      <label class="f"><span>הטלפון של המד"ב/ית</span><input id="madp" data-st="mad.phone" value="${esc(ST.mad.phone)}" type="tel" inputmode="tel" placeholder="050-0000000"></label>
+      ${C.me?'':`<label class="f"><span>השם שלי</span><input id="me" data-st="me" value="${esc(ST.me)}" autocomplete="given-name" placeholder="למשל: נועה"><small class="hint">השם שיופיע בפעולות ובהודעה למד"ב.</small></label>`}
+      <label class="f"><span>שם המד"ב/ית</span><input id="madn" data-st="mad.name" value="${esc(ST.mad.name)}" placeholder="למשל: אגם"><small class="hint">מי מלווה אותך ביישוב. אליו/ה נשלחת הפעולה לאישור.</small></label>
+      <label class="f"><span>הטלפון של המד"ב/ית</span><input id="madp" data-st="mad.phone" value="${esc(ST.mad.phone)}" type="tel" inputmode="tel" placeholder="050-0000000"><small class="hint">כדי לשלוח את הפעולה בוואטסאפ בלחיצה. נשמר רק אצלך.</small></label>
     </div>${madab?`<p class="small muted">${esc(madab[1].name)} רשום/ה כמד"ב של היישוב, ורואה את הפעולות שלך גם בלי וואטסאפ.</p>`:''}</section>`}
   ${ownerHTML()}
   ${yearHTML(false)}
@@ -348,29 +349,29 @@ function s1(){
   const per=libPer,q=libQ.trim();
   const list=q?libFind(q):perList(per,P.grade);
   return `<section class="card"><header><h2>על מה הפעולה?</h2></header>
-    <label class="f"><span>שם הפעולה</span><input id="p-name" data-k="name" value="${esc(P.name)}" placeholder="שם קצר שהחניכים יזכרו"></label>${X('name')}
-    <label class="f"><span>נושא</span><input id="p-topic" data-k="topic" value="${esc(P.topic)}" placeholder="על מה הפעולה, במילה או שתיים"></label>${X('topic')}
+    <label class="f"><span>שם הפעולה</span><input id="p-name" data-k="name" value="${esc(P.name)}" placeholder="שם קצר שהחניכים יזכרו"><small class="hint">שם קצר וקליט. כך הפעולה תופיע ברשימה ובהודעה למד"ב.</small></label>${X('name')}
+    <label class="f"><span>נושא</span><input id="p-topic" data-k="topic" value="${esc(P.topic)}" placeholder="על מה הפעולה, במילה או שתיים"><small class="hint">מילה או שתיים. עוזר למצוא פעולות דומות במאגר.</small></label>${X('topic')}
     <div class="f"><span class="small muted" style="font-weight:700">איזה ערך של התנועה הפעולה מחזקת? (לא חובה)</span><div class="chips">${VALUES.map(([v,d])=>`<button class="chip" data-erech="${esc(v)}" aria-pressed="${P.erech===v}" title="${esc(d)}">${esc(v)}</button>`).join('')}</div></div>
     <div class="grid">
-      <div class="f"><label class="f"><span>הקבוצה</span><input id="p-group" data-k="group" value="${esc(P.group)}"></label>${X('group')}</div>
-      <div class="f"><label class="f"><span>המדריכים</span><input id="p-team" data-k="team" value="${esc(P.team)}" placeholder="שמות, מופרדים בפסיק"></label>${X('team')}</div>
+      <div class="f"><label class="f"><span>הקבוצה</span><input id="p-group" data-k="group" value="${esc(P.group)}" placeholder="למשל: ז' ב, קבוצת אלון"><small class="hint">השם של הקבוצה שאת/ה מדריך/ה.</small></label>${X('group')}</div>
+      <div class="f"><label class="f"><span>המדריכים</span><input id="p-team" data-k="team" value="${esc(P.team)}" placeholder="שמות, מופרדים בפסיק"><small class="hint">כל מי שמעביר/ה את הפעולה איתך, כדי לשבץ אחראים להכנות.</small></label>${X('team')}</div>
     </div>
     <div class="f"><span class="small muted" style="font-weight:700">שכבה</span><div class="pick">${GRADES.map(g=>`<button data-grade="${g}" aria-pressed="${P.grade===g}">${g}</button>`).join('')}</div></div>
     <div class="f"><span class="small muted" style="font-weight:700">כמה זמן?</span><div class="pick">${DURS.map(d=>`<button data-dur="${d}" aria-pressed="${+P.dur===d}">${d} דק'</button>`).join('')}</div></div>
     <div class="grid">
-      <label class="f"><span>תאריך הפעולה</span><input id="p-date" data-k="date" data-re="1" type="date" value="${esc(P.date)}"></label>
-      <label class="f"><span>שעה</span><input id="p-time" data-k="time" type="time" value="${esc(P.time)}"></label>
-      <label class="f"><span>מקום</span><input id="p-place" data-k="place" value="${esc(P.place)}" placeholder="מועדון, חווה, שטח..."></label>
-      <label class="f"><span>כמה חניכים?</span><input id="p-kids" data-k="kids" type="number" min="1" inputmode="numeric" value="${esc(P.kids)}"></label>
+      <label class="f"><span>תאריך הפעולה</span><input id="p-date" data-k="date" data-re="1" type="date" value="${esc(P.date)}"><small class="hint">לפי התאריך נקבעים הדדליינים של ההכנות.</small></label>
+      <label class="f"><span>שעה</span><input id="p-time" data-k="time" type="time" value="${esc(P.time)}"><small class="hint">שעת ההתחלה.</small></label>
+      <label class="f"><span>מקום</span><input id="p-place" data-k="place" value="${esc(P.place)}" placeholder="מועדון, חווה, שטח..."><small class="hint">איפה נפגשים. אם בחוץ, כדאי לחשוב גם על חלופה לגשם.</small></label>
+      <label class="f"><span>כמה חניכים?</span><input id="p-kids" data-k="kids" type="number" min="1" inputmode="numeric" value="${esc(P.kids)}" placeholder="למשל: 15"><small class="hint">בערך. משפיע על הציוד ועל החלוקה לקבוצות.</small></label>
     </div>
     ${P.date?'':'<p class="small muted">עם תאריך, הכלי מחשב דדליין לכל הכנה: טיוטה למד"ב/ית, פרסום לחניכים, ציוד ותזכורת.</p>'}
     <div class="vs" aria-label="מה ההבדל בין מטרה ליעד">
       <div><b>מטרה</b>לאן רוצים להגיע. משהו גדול, שלא נגמר בפעולה אחת. מתחילים ב"החניכים ירגישו / יבינו / יכירו".</div>
       <div><b>יעד</b>מה יקרה בפועל עד סוף הפעולה, ואפשר לבדוק אם קרה. מתחילים ב"עד סוף הפעולה החניכים יבחרו / יכתבו / יחלקו".</div>
     </div>
-    <label class="f"><span>מטרה</span><textarea id="p-goal" data-k="goal" rows="2" placeholder="החניכים ירגישו / יבינו / יכירו...">${esc(P.goal)}</textarea></label>${X('goal')}
-    <label class="f"><span>יעד לפעולה הזאת</span><textarea id="p-yaad" data-k="yaad" rows="2" placeholder="עד סוף הפעולה החניכים יבחרו / יכתבו / יחלקו...">${esc(P.yaad)}</textarea></label>${X('yaad')}
-    <label class="f"><span>למה עכשיו?</span><textarea id="p-why" data-k="why" rows="2" placeholder="מה קורה בקבוצה, ואיך הפעולה ממשיכה את מה שעשינו קודם?">${esc(P.why)}</textarea></label>${X('why')}
+    <label class="f"><span>מטרה</span><textarea id="p-goal" data-k="goal" rows="2" placeholder="החניכים ירגישו / יבינו / יכירו...">${esc(P.goal)}</textarea><small class="hint">הכיוון הכללי: מה נרצה שיישאר אצל החניכים.</small></label>${X('goal')}
+    <label class="f"><span>יעד לפעולה הזאת</span><textarea id="p-yaad" data-k="yaad" rows="2" placeholder="עד סוף הפעולה החניכים יבחרו / יכתבו / יחלקו...">${esc(P.yaad)}</textarea><small class="hint">משהו שרואים בסוף הפעולה, כדי לדעת שהצלחנו.</small></label>${X('yaad')}
+    <label class="f"><span>למה עכשיו?</span><textarea id="p-why" data-k="why" rows="2" placeholder="מה קורה בקבוצה, ואיך הפעולה ממשיכה את מה שעשינו קודם?">${esc(P.why)}</textarea><small class="hint">למה הפעולה הזאת מתאימה לקבוצה דווקא עכשיו.</small></label>${X('why')}
   </section>
   <section class="card" aria-labelledby="lib-h"><header><h2 id="lib-h">מחפשים רעיון?</h2></header>
     ${perNote()}
@@ -378,7 +379,7 @@ function s1(){
     ${AI.note?`<div class="banner ok">${esc(AI.note)}</div>`:''}
     <h3>מאגר הפעולות של התנועה</h3>
     <p class="small muted">הפעולות של נוער השומר, לפי גלגל הפעילות. מה שמתאים לשכבה שלכם מופיע ראשון. פותחים פעולה וקוראים אותה כאן, ואפשר לייבא אותה כמו שהיא: החלקים, המטרות, שאלות הדיון והנספחים נכנסים לפעולה שלך.</p>
-    <label class="f"><span>חיפוש חופשי</span><input id="libq" value="${esc(libQ)}" placeholder="למשל: שוויון, חווה, קבלת החלטות" autocomplete="off"></label>
+    <label class="f"><span>חיפוש חופשי</span><input id="libq" value="${esc(libQ)}" placeholder="למשל: שוויון, חווה, קבלת החלטות" autocomplete="off"><small class="hint">כותבים נושא, ערך או מקום, ומקבלים פעולות מוכנות מהמאגר.</small></label>
     <div class="chips" role="group" aria-label="תקופה בשנה">${PERIODS.map(([p,d])=>`<button class="chip" data-per="${p}" aria-pressed="${!q&&p===per}" title="${d}">${p}${p===curPeriod()?' · עכשיו':''}</button>`).join('')}</div>
     <div class="lib" id="lib">${libHTML(list,q)}</div><div class="lib" id="live"${LIVE.off?' hidden':''}>${q&&LIVE.q===q?liveHTML():''}</div>
     ${P.source?`<div class="banner ok">הפעולה מבוססת על: ${P.source.id?`<button class="linkish" data-read="${P.source.id}">${esc(P.source.t)}</button>`:`<a href="${esc(P.source.u)}" target="_blank" rel="noopener">${esc(P.source.t)} ↗</a>`} <button class="btn sm ghost" data-act="unsource">הסרה</button></div>`:''}
@@ -397,8 +398,8 @@ function sPrep(){
   </section>
   ${aidsHTML()}
   <section class="card"><header><h3>עוד משהו להכין?</h3></header>
-    <div class="grid"><div class="f"><label class="f"><span>מה צריך להכין או לסגור?</span><input id="np-t" placeholder="פעולה קצרה: לקנות, להדפיס, לתאם"></label>${X('prep','np-t')}</div>
-    <label class="f"><span>כמה ימים לפני?</span><select id="np-r">${[7,5,4,3,2,1,0].map(r=>`<option value="${r}"${r===2?' selected':''}>${r?r+' ימים לפני':'ביום הפעולה'}</option>`).join('')}</select></label></div>
+    <div class="grid"><div class="f"><label class="f"><span>מה צריך להכין או לסגור?</span><input id="np-t" placeholder="פעולה קצרה: לקנות, להדפיס, לתאם"><small class="hint">כל דבר שצריך לקרות לפני הפעולה. את האחראי/ת משבצים ברשימה.</small></label>${X('prep','np-t')}</div>
+    <label class="f"><span>כמה ימים לפני?</span><select id="np-r">${[7,5,4,3,2,1,0].map(r=>`<option value="${r}"${r===2?' selected':''}>${r?r+' ימים לפני':'ביום הפעולה'}</option>`).join('')}</select><small class="hint">כך התזכורת תופיע בזמן.</small></label></div>
     <button class="btn" data-act="addprep">+ הוספה</button>
   </section>
   <button class="btn pri big wide" data-step="3">הבא: מהלך הפעולה ←</button>`}
@@ -420,21 +421,21 @@ function s2(){
     <div class="timeinfo" id="timeinfo">${timeInfo()}</div>
     <p class="tip"><b>טיפ:</b> פתיחה שמכניסה לנושא, גוף עם משחק או משימה, וסיכום שסוגר. שימו לב שהזמנים מסתדרים.</p></section>
   ${P.blocks.map((b,k)=>`<section class="card block" style="--bc:var(${BCOL[k%4]})" aria-label="שלב ${k+1}">
-    <header><input class="title" id="b-${k}-t" data-b="${k}" data-f="t" value="${esc(b.t)}" aria-label="שם השלב"><input class="mins" id="b-${k}-m" data-b="${k}" data-f="min" type="number" min="0" inputmode="numeric" value="${esc(b.min)}" aria-label="דקות"><span class="small muted">דק'</span></header>
-    <label class="f"><span>מה החניכים עושים?</span><textarea id="b-${k}-w" data-b="${k}" data-f="what" rows="3" placeholder="מה קורה בשלב הזה, צעד אחרי צעד">${esc(b.what)}</textarea></label>${k===0?X('what','b0what'):''}
-    <label class="f"><span>מי מוביל, ואיך שאר המדריכים עוזרים?</span><input id="b-${k}-l" data-b="${k}" data-f="lead" value="${esc(b.lead)}" placeholder="שם המוביל/ה, ומה עושים האחרים"></label>${k===0?X('lead','b0lead'):''}
+    <header><input class="title" id="b-${k}-t" data-b="${k}" data-f="t" value="${esc(b.t)}" aria-label="שם השלב" placeholder="שם השלב, למשל: פתיחה"><input class="mins" id="b-${k}-m" data-b="${k}" data-f="min" type="number" min="0" inputmode="numeric" value="${esc(b.min)}" aria-label="דקות"><span class="small muted">דק'</span></header>
+    <label class="f"><span>מה החניכים עושים?</span><textarea id="b-${k}-w" data-b="${k}" data-f="what" rows="3" placeholder="מה קורה בשלב הזה, צעד אחרי צעד">${esc(b.what)}</textarea><small class="hint">מה עושים בפועל, צעד אחרי צעד, כך שכל מדריך/ה בצוות יוכלו להעביר את השלב.</small></label>${k===0?X('what','b0what'):''}
+    <label class="f"><span>מי מוביל, ואיך שאר המדריכים עוזרים?</span><input id="b-${k}-l" data-b="${k}" data-f="lead" value="${esc(b.lead)}" placeholder="שם המוביל/ה, ומה עושים האחרים"><small class="hint">לכל שלב מוביל/ה אחד/ת. השאר עוזרים: מחלקים, מצטרפים לקבוצות, שומרים על הזמן.</small></label>${k===0?X('lead','b0lead'):''}
     <div class="grid">
-      <label class="f"><span>מתודה</span><select id="b-${k}-me" data-b="${k}" data-f="method"><option value="">בלי</option>${METHODS.map(m=>`<option${b.method===m.t?' selected':''}>${m.t}</option>`).join('')}</select></label>
-      <label class="f"><span>ציוד</span><input id="b-${k}-g" data-b="${k}" data-f="gear" value="${esc(b.gear)}" placeholder="מפרידים בפסיק"></label>
+      <label class="f"><span>מתודה</span><select id="b-${k}-me" data-b="${k}" data-f="method"><option value="">בלי</option>${METHODS.map(m=>`<option${b.method===m.t?' selected':''}>${m.t}</option>`).join('')}</select><small class="hint">הדרך שבה מעבירים את השלב: משחק, דיון, סדנה. לא חובה.</small></label>
+      <label class="f"><span>ציוד</span><input id="b-${k}-g" data-b="${k}" data-f="gear" value="${esc(b.gear)}" placeholder="למשל: דפים, טושים, כדור"><small class="hint">מה צריך להביא לשלב הזה.</small></label>
     </div>${k===0?X('gear','b0gear'):''}
     <div class="row">${b.method?`<a class="btn sm" href="${(METHODS.find(m=>m.t===b.method)||{}).u}" target="_blank" rel="noopener">רעיונות ל${esc(b.method)} ↗</a>`:''}
       <span style="flex:1"></span>${k>0?`<button class="btn sm ghost" data-mv="${k}" data-dir="-1" aria-label="העברה למעלה">↑</button>`:''}${k<P.blocks.length-1?`<button class="btn sm ghost" data-mv="${k}" data-dir="1" aria-label="העברה למטה">↓</button>`:''}${P.blocks.length>1?`<button class="btn sm ghost" data-delb="${k}">מחיקה</button>`:''}</div>
   </section>`).join('')}
   <button class="btn wide" data-act="addb">+ עוד שלב</button>
   <section class="card"><header><h2>סיום ושינויים</h2></header>
-    <label class="f"><span>שאלה לסיום עם החניכים</span><textarea id="p-q" data-k="questions" rows="2" placeholder="שאלה בכל שורה">${esc(P.questions)}</textarea></label>${X('questions')}
-    <label class="f"><span>התאמה או חלופה</span><textarea id="p-a" data-k="adapt" rows="2" placeholder="מה נשנה כדי שלכל חניך תהיה דרך להשתתף, או אם הכמות, הזמן או המקום משתנים?">${esc(P.adapt)}</textarea></label>${X('adapt')}
-    <label class="f"><span>דקה לצוות אחרי הפעולה</span><textarea id="p-af" data-k="after" rows="2" placeholder="ממלאים אחרי: מה ראינו אצל החניכים, ומה נשנה בפעם הבאה?">${esc(P.after)}</textarea></label>${X('after')}
+    <label class="f"><span>שאלה לסיום עם החניכים</span><textarea id="p-q" data-k="questions" rows="2" placeholder="למשל: מתי הרגשתם שמקשיבים לכם? (שאלה בכל שורה)">${esc(P.questions)}</textarea><small class="hint">שאלה פתוחה שעוזרת לחניכים לחבר את מה שעשו לחיים שלהם.</small></label>${X('questions')}
+    <label class="f"><span>התאמה או חלופה</span><textarea id="p-a" data-k="adapt" rows="2" placeholder="מה נשנה כדי שלכל חניך תהיה דרך להשתתף, או אם הכמות, הזמן או המקום משתנים?">${esc(P.adapt)}</textarea><small class="hint">חשבו מראש על חניך/ה שמתקשה, על פחות זמן או על גשם.</small></label>${X('adapt')}
+    <label class="f"><span>דקה לצוות אחרי הפעולה</span><textarea id="p-af" data-k="after" rows="2" placeholder="ממלאים אחרי: מה ראינו אצל החניכים, ומה נשנה בפעם הבאה?">${esc(P.after)}</textarea><small class="hint">ממלאים אחרי הפעולה, בשתי דקות עם הצוות.</small></label>${X('after')}
   </section>
   <button class="btn pri big wide" data-step="4">הבא: בדיקה ושליחה ←</button>`}
 function timeInfo(){const u=used(),d=n0(P.dur),diff=d-u;return `<span>${u} מתוך ${d} דקות</span><span class="${diff<0?'neg':''}" style="font-weight:700;color:var(${diff<0?'--bad':diff>10?'--warn':'--ok'})">${diff<0?`חורג ב-${-diff} דק'`:diff>10?`נשארו ${diff} דק' פנויות`:'הזמנים מסתדרים ✓'}</span>`}
@@ -445,7 +446,7 @@ function s3(){
   return `<section class="card"><header><h2>בדיקה לפני שליחה</h2><span class="small muted">${okN} / ${CHECKS.length}</span></header>
     <div class="checks">${CHECKS.map((c,k)=>`<label><input type="checkbox" id="c-${k}" data-chk="${k}"${P.checks[k]?' checked':''}><span>${c}</span></label>`).join('')}</div></section>
   <section class="card"><header><h2>שליחה ${ST.mad.name?'ל'+esc(ST.mad.name):'למד"ב/ית'}</h2><span class="status" id="st" role="status"></span></header>
-    ${wa.length<11?`<div class="grid"><label class="f"><span>שם המד"ב/ית</span><input id="madn2" data-st="mad.name" value="${esc(ST.mad.name)}"></label><label class="f"><span>הטלפון של המד"ב/ית</span><input id="madp2" data-st="mad.phone" data-re="1" value="${esc(ST.mad.phone)}" type="tel" inputmode="tel" placeholder="050-0000000"></label></div>`:''}
+    ${wa.length<11?`<div class="grid"><label class="f"><span>שם המד"ב/ית</span><input id="madn2" data-st="mad.name" value="${esc(ST.mad.name)}" placeholder="למשל: אגם"><small class="hint">מי מלווה אותך ביישוב. אליו/ה נשלחת הפעולה לאישור.</small></label><label class="f"><span>הטלפון של המד"ב/ית</span><input id="madp2" data-st="mad.phone" data-re="1" value="${esc(ST.mad.phone)}" type="tel" inputmode="tel" placeholder="050-0000000"><small class="hint">כדי לשלוח את הפעולה בוואטסאפ בלחיצה. נשמר רק אצלך.</small></label></div>`:''}
     <a class="btn aqua big wide" id="waBtn" href="${waUrl}" target="_blank" rel="noopener">שליחה בוואטסאפ${ST.mad.name?' ל'+esc(ST.mad.name):''}</a>
     <p class="small muted">${wa.length<11?'בלי מספר, וואטסאפ ייפתח ותבחרו למי לשלוח.':'וואטסאפ ייפתח עם הפעולה כתובה בקיצור. נשאר רק ללחוץ שליחה.'} הנוסח המלא מועתק גם ללוח, אם תרצו להדביק אותו. <button class="btn sm ghost" data-act="chmad">${wa.length<11?'':'החלפת מד"ב/ית'}</button></p>
     <div class="row"><button class="btn" data-act="copy">העתקת הפעולה</button><button class="btn" data-act="word" id="wordBtn" hidden>הורדה כקובץ Word</button></div>
@@ -635,7 +636,7 @@ function signInHTML(){
    <p class="small muted">נכנסים פעם אחת, והפעולות נשמרות בחשבון: נפתחות מכל מכשיר, והמד"ב של היישוב רואה אותן. אפשר גם לעבוד בלי כניסה, ואז הכול נשמר רק בדפדפן הזה.</p>
    <button class="btn pri big gbtn" data-c="google"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
    <details><summary class="small" style="cursor:pointer;font-weight:700">אין לי Google: כניסה עם קישור למייל</summary>
-    <div class="row" style="margin-top:8px"><input id="si-email" type="email" inputmode="email" autocomplete="email" placeholder="המייל שלי" style="max-width:280px"><button class="btn" data-c="emaillink">שליחת קישור כניסה</button></div></details>
+    <div class="row" style="margin-top:8px"><input id="si-email" type="email" inputmode="email" autocomplete="email" placeholder="למשל: noa@gmail.com" style="max-width:280px"><button class="btn" data-c="emaillink">שליחת קישור כניסה</button></div><small class="hint">נשלח אליך מייל עם קישור. לוחצים עליו ונכנסים, בלי סיסמה.</small></details>
    <span class="status" id="siSt" role="status">${esc(C.err||'')}</span>
   </section>`}
 
@@ -645,9 +646,9 @@ function regHTML(){
   return `<section class="card reg" id="reg"><header><h2>${C.me?'הפרטים שלי':'הרשמה'}</h2></header>
    <p class="small muted">${C.me?'אפשר לשנות תפקיד או יישוב בכל רגע.':'עוד צעד אחד: שם, יישוב וקבוצה.'}</p>
    <div class="grid">
-    <label class="f"><span>השם שלי</span><input id="rg-name" value="${esc(r.name)}" autocomplete="given-name"></label>
-    <label class="f"><span>יישוב / קן</span><input id="rg-ys" list="ysl" value="${esc(ysName(C.grant&&!C.owner?C.grant.ys:r.ys))}" placeholder="למשל: כפר קיש"${C.grant&&!C.owner?' readonly':''}><datalist id="ysl">${C.ys.map(y=>`<option value="${esc(y.name)}">`).join('')}</datalist></label>
-    <label class="f"><span>קבוצה או שכבה</span><input id="rg-group" value="${esc(r.group||'')}" placeholder="למשל: ז' ב"></label>
+    <label class="f"><span>השם שלי</span><input id="rg-name" value="${esc(r.name)}" autocomplete="given-name" placeholder="למשל: נועה כהן"><small class="hint">השם שהמד"ב והצוות יראו.</small></label>
+    <label class="f"><span>יישוב / קן</span><input id="rg-ys" list="ysl" value="${esc(ysName(C.grant&&!C.owner?C.grant.ys:r.ys))}" placeholder="למשל: כפר קיש"${C.grant&&!C.owner?' readonly':''}><datalist id="ysl">${C.ys.map(y=>`<option value="${esc(y.name)}">`).join('')}</datalist><small class="hint">בוחרים מהרשימה. אם היישוב לא מופיע, כותבים את השם המלא.</small></label>
+    <label class="f"><span>קבוצה או שכבה</span><input id="rg-group" value="${esc(r.group||'')}" placeholder="למשל: ז' ב"><small class="hint">הקבוצה שאת/ה מדריך/ה. מד"ב או רכז/ת יכולים להשאיר ריק.</small></label>
    </div>
    ${C.owner||!C.grant?`<div class="f"><span class="small muted" style="font-weight:700">התפקיד שלי</span>
     <div class="roles">${Object.entries(ROLES).map(([k,v])=>`<button type="button" data-role="${k}" aria-pressed="${(C.myReq&&!C.owner?C.myReq.role:r.role)===k}"><b>${v.t}</b><span>${v.d}</span></button>`).join('')}</div>
@@ -697,7 +698,7 @@ function ownerHTML(){
    ${(C.leaders||[]).length?`<div class="mylist">${C.leaders.map(l=>`<div class="it"><div><b>${esc(l.email)}</b><div class="small muted">${esc((ROLES[l.role]||{}).t||'')} · ${esc(ysName(l.ys))}</div></div><button class="btn sm ghost" data-c="leaddel" data-e="${esc(l.email)}">הסרה</button></div>`).join('')}</div>`:'<p class="small muted">עוד אין.</p>'}
    <div class="grid"><input id="ld-email" type="email" placeholder="מייל"><select id="ld-role"><option value="madab">מד"ב/ית</option><option value="mashatz">מש"צ</option><option value="rakaz">רכז/ת</option></select><select id="ld-ys">${C.ys.map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></div>
    <div class="row"><button class="btn" data-c="leadadd">הוספה לרשימה</button><span class="status" id="ldSt" role="status"></span></div>
-   <label class="f"><span>צפייה ביישוב</span><select id="ysView">${C.ys.map(y=>`<option value="${esc(y.id)}"${C.me.ys===y.id?' selected':''}>${esc(y.name)}</option>`).join('')}</select></label>
+   <label class="f"><span>צפייה ביישוב</span><select id="ysView">${C.ys.map(y=>`<option value="${esc(y.id)}"${C.me.ys===y.id?' selected':''}>${esc(y.name)}</option>`).join('')}</select><small class="hint">איזה יישוב לראות במסך הזה.</small></label>
   </section>`}
 function orphanYs(){const known=new Set(C.ys.map(y=>y.id));return [...new Set(Object.values(C.people).map(p=>p.ys).filter(y=>y&&!known.has(y)))]}
 function fbForMe(){const L=[];Object.entries(C.fb).forEach(([by,arr])=>(arr||[]).forEach(f=>{if(f.to===C.uid&&by!==C.uid)L.push({...f,by})}));return L.sort((a,b)=>b.at-a.at)}
@@ -717,7 +718,7 @@ function seeHTML(){
     <div class="prepmini">${L2.map(x=>`<span class="when ${x.done?'ok':x.late?'late':x.today?'today':''}" title="${esc(dLabel(x))}">${x.done?'✓ ':''}${esc(x.t.split(':')[0].split(',')[0])}</span>`).join('')}</div>
     <pre class="out">${esc(txt)}</pre></section>
   ${lead?`<section class="card"><header><h2>תשובה ל${esc(who.name||'מדריך/ה')}</h2><span class="status" id="fbSt" role="status"></span></header>
-    <label class="f"><span>מה כדאי לשפר, ומה טוב בפעולה</span><textarea id="fb-text" rows="4" placeholder="משפט על מה שטוב, ומה לשנות לפני הפעולה">${esc(FBDRAFT[SEE.uid+p.id]||'')}</textarea></label>
+    <label class="f"><span>מה כדאי לשפר, ומה טוב בפעולה</span><textarea id="fb-text" rows="4" placeholder="משפט על מה שטוב, ומה לשנות לפני הפעולה">${esc(FBDRAFT[SEE.uid+p.id]||'')}</textarea><small class="hint">קודם מה שטוב, ואחר כך דבר אחד או שניים לשפר. המדריך/ה יראו את זה ליד הפעולה.</small></label>
     <div class="row"><button class="btn aqua" data-c="fb" data-v="ok">מאשר/ת</button><button class="btn" data-c="fb" data-v="fix">צריך תיקון</button>${window.claude&&claude.use?'<button class="btn ghost" data-c="fbai">הצעה לתשובה מ-Claude</button>':''}</div>
     <p class="small muted">התשובה מופיעה אצל המדריך/ה בכלי, ליד הפעולה.</p></section>`:''}
   ${all.length?`<section class="card"><header><h3>תשובות קודמות</h3></header>${all.map(f=>`<div class="fb ${f.verdict}"><b>${esc((C.people[f.by]||{}).name||'')}</b> ${chip(f.verdict==='ok'?'ok':'fix')} <span class="small muted">${new Date(f.at).toLocaleDateString('he-IL')}</span><p>${esc(f.text||'')}</p></div>`).join('')}</section>`:''}
@@ -874,7 +875,7 @@ function libPageHTML(){
   const q=libQ.trim(),per=libPer;const list=q?libFind(q):perList(per,'');
   return `<section class="card"><header><h2>מאגר הפעולות</h2><span class="small muted">${CAT.length} פעולות</span></header>
     <p class="small muted">כל הפעולות מאתר ההדרכה של נוער השומר, לקריאה כאן ולייבוא כפעולה מוכנה.</p>
-    <label class="f"><span>חיפוש חופשי</span><input id="libq" value="${esc(libQ)}" placeholder="למשל: שוויון, חווה, קבלת החלטות" autocomplete="off"></label>
+    <label class="f"><span>חיפוש חופשי</span><input id="libq" value="${esc(libQ)}" placeholder="למשל: שוויון, חווה, קבלת החלטות" autocomplete="off"><small class="hint">כותבים נושא, ערך או מקום, ומקבלים פעולות מוכנות מהמאגר.</small></label>
     <div class="chips" role="group" aria-label="תקופה בשנה">${PERIODS.map(([p,d])=>`<button class="chip" data-per="${p}" aria-pressed="${!q&&p===per}" title="${d}">${p}${p===curPeriod()?' · עכשיו':''}</button>`).join('')}</div>
     <div class="lib tall" id="lib">${libHTML(list,q)}</div>
   </section><button class="btn wide" data-go="home">חזרה</button>`}
