@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הכלי לתכנון פעולה</title>
+<meta name="description" content="תכנון פעולה למדריכי נוער השומר: מאגר הפעולות, הכנות עם דדליינים ושליחה למד&quot;ב.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Secular+One&display=swap">
+<style>
+/* פריסה: עמוד אחד צר, מותאם לטלפון. שלושה שלבים: רעיון, מהלך, שליחה. מעגל חניכים כסמל. כחול, תכלת וטורקיז. */
+:root{
+  --paper:#eef7fb; --card:#ffffff; --ink:#0d2236; --muted:#4f6577; --line:#cfe3ee; --soft:#e2f1f8;
+  --blue:#0f4c81; --blue-ink:#ffffff; --sky:#9fd8f0; --sky-soft:#d8f0fa; --aqua:#13a89e; --aqua-ink:#ffffff; --aqua-soft:#d3f3ef;
+  --ok:#2d7a45; --warn:#9a5f08; --bad:#b3261e; --ok-bg:#e3f2e7; --warn-bg:#fbefd5; --bad-bg:#fbe3e1;
+  --b1:#0f4c81; --b2:#13a89e; --b3:#4fb3e0; --b4:#7a8fd6;
+  --f-display:"Secular One","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0a1621; --card:#10212f; --ink:#e3f1fa; --muted:#93acbf; --line:#1f3647; --soft:#152a3a;
+  --blue:#7cc4ee; --blue-ink:#06192a; --sky:#2c6f93; --sky-soft:#173447; --aqua:#3fd2c6; --aqua-ink:#062420; --aqua-soft:#123b38;
+  --ok:#8fd3a3; --warn:#e8bb5e; --bad:#f08a80; --ok-bg:#16301f; --warn-bg:#3a2f15; --bad-bg:#3d1f1c;
+  --b1:#7cc4ee; --b2:#3fd2c6; --b3:#4f9fd0; --b4:#9aaaf0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0a1621; --card:#10212f; --ink:#e3f1fa; --muted:#93acbf; --line:#1f3647; --soft:#152a3a;
+  --blue:#7cc4ee; --blue-ink:#06192a; --sky:#2c6f93; --sky-soft:#173447; --aqua:#3fd2c6; --aqua-ink:#062420; --aqua-soft:#123b38;
+  --ok:#8fd3a3; --warn:#e8bb5e; --bad:#f08a80; --ok-bg:#16301f; --warn-bg:#3a2f15; --bad-bg:#3d1f1c;
+  --b1:#7cc4ee; --b2:#3fd2c6; --b3:#4f9fd0; --b4:#9aaaf0; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,6vw,38px)} h2{font-size:23px} h3{font-size:19px}
+p{margin:0}
+a{color:var(--blue)}
+.muted{color:var(--muted)} .small{font-size:15px}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 10px;flex-wrap:wrap}
+.home-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:right;display:flex;flex-direction:column;min-width:0}
+.home-btn .sub{color:var(--muted);font-size:15px}
+.late-dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px}
+.prep{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--soft)}
+.prep:first-child{border-top:0}
+.prep.done .t{text-decoration:line-through;color:var(--muted)}
+.prep .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.prep .who{width:140px;padding:5px 8px;font-size:15px}
+.when{font:700 14px var(--f-body);padding:3px 10px;border-radius:99px;background:var(--sky-soft);font-variant-numeric:tabular-nums}
+.when.late{background:var(--bad-bg);color:var(--bad)} .when.today{background:var(--warn-bg);color:var(--warn)} .when.ok{background:var(--ok-bg);color:var(--ok)}
+.steps{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:8px;border-bottom:1px solid var(--line)}
+.steps button{border:0;background:var(--soft);color:var(--muted);font:700 16px var(--f-body);padding:10px 6px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.steps button .n{width:24px;height:24px;border-radius:99px;display:grid;place-items:center;background:var(--card);font-size:14px}
+.steps button[aria-current="step"]{background:var(--blue);color:var(--blue-ink)}
+.steps button[aria-current="step"] .n{background:var(--aqua);color:var(--aqua-ink)}
+main{display:flex;flex-direction:column;gap:16px;padding-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card > header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.ex{display:flex;gap:6px;align-items:flex-start;font-size:14px;color:var(--muted);background:var(--soft);border-radius:8px;padding:6px 10px}
+.ex b{color:var(--aqua);font-weight:800;flex:0 0 auto}
+.ex span{flex:1}
+.ex button{flex:0 0 auto;font:700 13px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:2px 8px;cursor:pointer}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs div{background:var(--sky-soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.vs b{display:block;color:var(--blue);font-family:var(--f-display);font-weight:400;font-size:18px}
+@media (max-width:520px){.vs{grid-template-columns:1fr}}
+.tip{background:var(--aqua-soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.tip b{color:var(--ink)}
+.banner{border-radius:10px;padding:10px 12px;font-size:15px}
+.banner.ok{background:var(--ok-bg)} .banner.warn{background:var(--warn-bg)}
+label.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+label.f > span{font-size:15px;font-weight:700;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--aqua);flex:0 0 auto;margin:1px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:700 16px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+.btn.aqua{background:var(--aqua);border-color:var(--aqua);color:var(--aqua-ink)}
+.btn.big{font-size:19px;padding:14px 22px;border-radius:12px}
+.btn.sm{font-size:14px;padding:6px 10px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.wide{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 14px var(--f-body);padding:5px 12px;border-radius:99px;background:var(--soft);border:1px solid transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sky-soft);border-color:var(--blue)}
+.chip.static{cursor:default}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.pick button{font:700 16px var(--f-body);padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+.lib{display:flex;flex-direction:column;gap:4px;max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+.lib .it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px}
+.lib .it:nth-child(odd){background:var(--soft)}
+.lib .it .t{flex:1;min-width:0}
+.lib .it .per{font-size:13px;color:var(--muted)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.links a{display:flex;flex-direction:column;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.links a b{color:var(--blue)}
+/* פס זמן */
+.timebar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.timebar i{display:block;height:100%}
+.timeinfo{display:flex;justify-content:space-between;font-size:15px;font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:6px}
+.block{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border-right:6px solid var(--bc)}
+.block header{display:flex;gap:8px;align-items:center}
+.block header input.title{font:400 19px var(--f-display);border:0;padding:4px 0;background:none}
+.block .mins{width:84px;flex:0 0 auto;text-align:center}
+.checks{display:flex;flex-direction:column;gap:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start}
+pre.out{white-space:pre-wrap;font:inherit;font-size:16px;background:var(--soft);border-radius:10px;padding:14px;margin:0;max-height:440px;overflow:auto}
+.status{font-weight:700;font-size:15px;color:var(--ok)}
+.mylist{display:flex;flex-direction:column;gap:8px}
+.mylist .it{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);flex-wrap:wrap}
+.mylist .it b{font-weight:700}
+/* דף פתיחה */
+.home{display:flex;flex-direction:column;gap:18px;padding-top:18px}
+.hero{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.hero svg{display:block;width:100%;height:auto;max-width:100%}
+.hero .txt{padding:20px;display:flex;flex-direction:column;gap:10px}
+.hero h1{font-size:clamp(34px,8vw,50px);color:var(--blue)}
+.hero .lead{font-size:19px}
+.gbtn{gap:10px;background:#fff;color:#1f1f1f;border-color:#dadce0}
+.gbtn svg{flex:0 0 auto}
+.hero .mode{font:700 15px var(--f-body);color:var(--aqua)}
+.whoami{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.whoami div{flex:1;min-width:0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.roles button{text-align:right;font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.roles button b{font-family:var(--f-display);font-weight:400;font-size:19px;color:var(--blue)}
+.roles button span{font-size:14px;color:var(--muted)}
+.roles button[aria-pressed="true"]{border:2px solid var(--blue);background:var(--sky-soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:var(--soft);border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column}
+.stats b{font:400 26px var(--f-display);color:var(--blue)}
+.stats span{font-size:13px;color:var(--muted)}
+.stats .w b{color:var(--warn)} .stats .l b{color:var(--bad)}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.fb{border-right:4px solid var(--warn);background:var(--soft);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.fb.ok{border-right-color:var(--ok)} .fb p{margin:0}
+.prepmini{display:flex;flex-wrap:wrap;gap:4px}
+.prepmini .when{font-size:12px}
+.ai{display:flex;flex-direction:column;gap:10px;background:var(--aqua-soft);border-radius:12px;padding:12px}
+.ideas{display:grid;gap:8px}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.idea ol{margin:0;padding-inline-start:20px}
+details.year summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.periods .per{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.periods .per.now{border:2px solid var(--aqua);background:var(--aqua-soft)}
+.periods .per b{font:400 19px var(--f-display);color:var(--blue)}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+#live:empty{display:none}
+.linkish{background:none;border:0;padding:0;font:700 16px var(--f-body);color:var(--blue);cursor:pointer;text-align:right;text-decoration:underline;text-underline-offset:3px}
+.lib.tall{max-height:none}
+.reader .lead2{font-size:19px}
+.rpart{border-right:5px solid var(--bc);padding:4px 14px 4px 0;display:flex;flex-direction:column;gap:6px}
+.rpart p{margin:0}
+.rpart .pgoal{background:var(--soft);border-radius:8px;padding:6px 10px}
+.vals div{background:var(--sky-soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.c-sea{fill:var(--sky-soft)} .c-ring{fill:none;stroke:var(--sky);stroke-width:2;stroke-dasharray:4 6}
+.c-kid{fill:var(--blue)} .c-kid2{fill:var(--aqua)} .c-center{fill:var(--aqua)}
+footer{margin-top:26px;color:var(--muted);font-size:14px;text-align:center}
+@media (max-width:520px){.card{padding:14px}.steps button{font-size:15px}.steps button .lbl{display:inline}}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header class="top" id="top" hidden>
+    <button class="home-btn" data-go="home" aria-label="חזרה לדף הפתיחה"><h1 id="hName">פעולה חדשה</h1><span class="sub" id="hSub"></span></button>
+  </header>
+  <nav class="steps" id="steps" hidden aria-label="שלבים"></nav>
+  <main id="main"></main>
+  <footer>מי שנכנס/ה: הפעולות נשמרות בחשבון ונראות למד"ב ולמש"צ של היישוב. בלי כניסה: נשמרות רק בדפדפן הזה. המאגר מתוך אתר ההדרכה של נוער השומר.</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+/* ============ מאגרים ============ */
+const HS='https://noar.hashomer.org.il';
+const PERIODS=[['ראשית','פתיחת השנה עד חג המעלות'],['חיבורים','חג המעלות עד חנוכה'],['התעוררות','חנוכה עד ט"ו בשבט'],['צמיחה','ט"ו בשבט עד פסח'],['מקורות','פסח עד שבועות'],['זרעי קיץ','שבועות עד סוף הקיץ']];
+/* פעולות מאתר ההדרכה של נוער השומר: [תקופה, שם, נתיב] */
+const CAT_RAW={
+'ראשית':[['נעים להכיר, גיל תיכון','נעים-להכיר-גיל-תיכון'],['יוצאים החוצה, נכנסים פנימה: גיל תיכון','יוצאים-החוצה-נכנסים-פנימה-גיל-תיכון'],["חג המעלות - הצעות לשילוב ז'-יב'",'חג-המעלות-הצעות-לשילוב-ז-יב'],['תיאום ציפיות','תיאום-ציפיות-2'],['התנועה שלי','התנועה-שלי'],['עד עכשיו','הקבוצה-שלי-2'],['נעים להכיר','נעים-להכיר'],['הקבוצה שלי','הקבוצה-שלי'],['גידול אדמה','גידול-אדמה'],['ראשית – התחלות חדשות ומרגשות','ראשית-התחלות-חדשות-ומרגשות'],['דוגמא אישית','דוגמא-אישית'],['גלגל הפעילות שלנו','גלגל-הפעילות-שלנו'],['אחריות','אחריות'],['תיאום ציפיות (2)','תיאום-ציפיות'],['ציפיות ונורמות קבוצתיות','ציפיות-ונורמות-קבוצתיות'],['קביעת כללים ונורמות','קביעת-כללים-ונורמות'],['קביעת כללים','קביעת-כללים'],['נורמות וכללי מסגרת','נורמות-וכללי-מסגרת'],['סמלים','סמלים'],['ששטוס תנועה','ששטוס-תנועה'],['להציל את שימי!','להציל-את-שימי'],['פעולת פתיחת שנה','פעולת-פתיחת-שנה'],['פותחים את השנה','פותחים-את-השנה'],['היכרות – מיישרים קו','היכרות-מיישרים-קו'],["שוברים ת'קרח",'שוברים-תקרח'],['היכרות מעמיקה','היכרות-מעמיקה'],['פעולה ראשונה: היכרות','פעולה-ראשונה-היכרות'],['פעולת היכרות','פעולת-היכרות'],['הקבוצה התנועתית','הקבוצה-התנועתית'],['זהות תנועתית – מה מרכיב אותה?','זהות-תנועתית-מה-מרכיב-אותה'],['סדנא לקראת חגי תשרי','סדנא-לקראת-חגי-תשרי'],['הכרות, גיבוש ותיאום ציפיות','הכרות-גיבוש-ותיאום-ציפיות'],['פעולת חגי תשרי','פעולת-חגי-תשרי'],['אושפיזין','אושפיזין'],['התחלות חדשות סביב חגי תשרי','התחלות-חדשות-סביב-חגי-תשרי']],
+'חיבורים':[['הקול שלי','הקול-שלי-גיל-תיכון'],['פעולות בקהילה שלב חיבורים','הצעות-לשילוב-ז-יב-בקהילה-שלב-חיבורים-ח'],['בין האדם לחברו','בין-האדם-לחברו'],['ארבעת היסודות','ארבעת-היסודות'],['אור ואחריות','אור-ואחריות'],['צמחים חברים','צמחים-חברים'],['מערכת השקייה','מערכת-השקייה'],['יחסי גומלין','יחסי-גומלין'],['מה ההפך ממני?','מה-ההפך-ממני'],['מייצרים מרחב עשייה משותף','מייצרים-מרחב-עשייה-משותף'],['בעקבות מנהיגים','בעקבות-מנהיגים'],['על הקשבה ודעה','על-הקשבה-ודעה'],['איך מדברים אקטואליה?','איך-מדברים-אקטואליה'],['לעבור את הגבול','לעבור-את-הגבול'],['מאוקטובר 95 לימינו: מה למדנו?','מאוקטובר-95-לימינו-מה-למדנו'],['מעגלי שייכות ותרבות המעגל','מעגלי-שייכות-ותרבות-המעגל'],['אני אנווט – פרויקט קהילתי','אני-אנווט-פרויקט-קהילתי'],['אפקט הפרפר','אפקט-הפרפר'],['איך מקבלים החלטות ביחד?','איך-מקבלים-החלטות-ביחד'],['חילופי שלטון בק"ן!','חילופי-שלטון-בקן'],['הדיקטטוראי','הדיקטטוראי'],['זכותי לחשוב אחרת!','זכותי-לחשוב-אחרת'],['ילד, של מי אתה? מה אתה עושה פה?','ילד-של-מי-אתה-מה-אתה-עושה-פה'],['להקשיב זה להרוויח אחד את השני','להקשיב-זה-להרוויח-אחד-את-השני'],['הישרדות. רק ביחד.','הישרדות-רק-ביחד'],['אנחנו דור מנומנם?!','אנחנו-דור-מנומנם']],
+'התעוררות':[['תיקון','תיקון'],['הקול המשותף','הקול-המשותף'],['החזק שורד','החזק-שורד'],['תרדמת חורף','תרדמת-חורף'],['שוויון ערך האדם בטבע ובחווה','שוויון-ערך-האדם-בטבע-ובחווה'],['קר בחוץ חם בחווה','קר-בחוץ-חם-בחווה'],['מי אוהב את כדור הארץ?','מי-אוהב-את-כדור-הארץ'],['גיבורות וגיבורים','גיבורות-וגיבורים'],['פרשת חטיפת ילדי תימן, המזרח והבלקן','פרשת-חטיפת-ילדי-תימן-המזרח-והבלקן'],['שוויון הזדמנויות ומעגל העוני','שוויון-הזדמנויות-ומעגל-העוני'],['קו העוני','קו-העוני'],["חוקי הג'ונגל של בית הספר",'חוקי-הגונגל-של-בית-הספר'],['לא עומדים מהצד','לא-עומדים-מהצד'],['חזקים וחלשים','חזקים-וחלשים'],['כל אחד הוא מיוחד','כל-אחד-הוא-מיוחד'],['עולם הפוך','עולם-הפוך'],['יחסי כוחות מסביב לעולם','יחסי-כוחות-מסביב-לעולם'],['ערבות הדדית כדרך לשוויון חברתי','ערבות-הדדית-כדרך-לשוויון-חברתי'],["אזרחים סוג ב'",'אזרחים-סוג-ב'],['אקטיביזם','אקטיביזם']],
+'צמיחה':[['צרכנות מול יצרנות','צרכנות-מול-יצרנות'],['עבודה וחירות בחווה','עבודה-וחירות-בחווה'],['צרכנות ויצירה','הצעות-לשילוב-ז-יב-בקהילה-טו-בשבט-צר'],['משפחות בטבע','משפחות-בטבע'],['מי ידבר בשם העצים?','מי-ידבר-בשם-העצים-טו-בשבט-ד-ו'],['חופש ויצירה','חופש-ויצירה'],['טביעת רגל','טביעת-רגל'],['הצבת מטרות לפי מודל SMART','הצבת-מטרות-לפי-מודל-smart'],['שמירה על הסביבה','שמירה-על-הסביבה'],['שיעור מולדת – חקלאות כערך','שיעור-מולדת-חקלאות-כערך'],['עץ המשפחה שלי','עץ-המשפחה-שלי'],['שלב צמיחה - התבוננות ותובנה','שלב-צמיחה-התבוננות-ותובנה'],['משפחה כן בוחרים','משפחה-כן-בוחרים'],['מהי קיימות?','מהי-קיימות'],['צרכנות חכמה','צרכנות-חכמה'],['יום בחיי חקלאי/ת','יום-בחיי-חקלאי-ת'],['חשיבות המיחזור','חשיבות-המיחזור'],['חוויה של יצירה','חוויה-של-יצירה'],['יציאה לחירות','יציאה-לחירות'],['מחול המסכות','מחול-המסכות'],['האדם בכדור הארץ','האדם-בכדור-הארץ'],['עבודה טובה','עבודה-טובה'],['אל תקנו את זה','אל-תקנו-את-זה']],
+'מקורות':[['ציונות בדור שלנו','ציונות-בדור-שלנו'],['על מצווה והתבגרות','על-מצווה-והתבגרות'],['עבודה עברית','עבודה-עברית'],['מיהו יהודי?','מיהו-יהודי'],['מה הסיפור שלי?! הקשר הרב דורי','מה-הסיפור-שלי-הקשר-הרב-דורי'],['מה אני עושים פה בכלל?','מה-אני-עושים-פה-בכלל'],['מגילת העצמאות','מגילת-העצמאות'],['חלוץ אז והיום','חלוץ-אז-והיום'],['מזמינים את סבא ואת סבתא לפעולה','מזמינים-את-סבא-ואת-סבא-לפעולה'],['הקמת המדינה','הקמת-המדינה'],['הצבר','הצבר'],['הכי ישראלי לי לי','הכי-ישראלי-לי-לי'],['בעל בית ואורח – למי שייכת היהדות?','בעל-בית-ואורח-למי-שייכת-היהדות']],
+'זרעי קיץ':[['סיכום שנה – איסוף חוויות','סיכום-שנה-איסוף-חוויות'],['מתארגנים לפרידה','מתארגנים-לפרידה'],['צידה לדרך','צידה-לדרך'],['אומרים תודה, מכירים בטוב','אומרים-תודה-מכירים-בטוב'],['אסוף את המעשים','אסוף-את-המעשים'],['יד קלה על המקלדת','יד-קלה-על-המקלדת'],['גלישה חכמה','גלישה-חכמה'],['לא הכל נוצץ','לא-הכל-נוצץ']]};
+const CAT=Object.entries(CAT_RAW).flatMap(([p,L])=>L.map(([t,s])=>({p,t,u:`${HS}/actions/${s}/`})));
+const METHODS=[['להיכרות בקבוצה','מתודות-להיכרות-בקבוצה'],['לפתיחת שנה','מתודות-לפתיחת-שנה'],['לפתיחת נושא','מתודות-לפתיחת-נושא'],['לסיפור','מתודות-לסיפור'],['להקניית ידע','מתודות-להקניית-ידע'],['לדיון קבוצתי','מתודות-לדיון-קבוצתי'],['לחלוקה לקבוצות','מתודות-לחלוקה-לקבוצות'],['משחקים','מאגר-משחקים'],['לנסיעה באוטובוס','משחקים-לנסיעה-באוטובוס'],['לאוורור רגשות','לאוורור-רגשות-מה-נשמע']].map(([t,s])=>({t,u:`${HS}/meagar_metodot/${s}/`}));
+const GRADES=["ד'-ו'","ז'-ח'","ט'","תיכון"];
+const KKL={"ד'-ו'":'primary-school',"ז'-ח'":'junior-high',"ט'":'junior-high','תיכון':'high-school'};
+const DURS=[45,60,75,90];
+const BCOL=['--b1','--b2','--b3','--b4'];
+/* דוגמה מוכנה לכל שדה פתוח */
+const EXS={name:'כולנו בקשר',topic:'אחריות מתוך שייכות',group:"ז' ב",team:'נועה, עומר',place:'המועדון של הקן',
+ goal:'החניכים ירגישו שהם חלק חשוב בקבוצה, ושיש להם השפעה עליה.',
+ yaad:'עד סוף הפעולה כל חניך יבחר דבר אחד שהוא לוקח עליו אחריות בקבוצה, ויכתוב אותו על פתק.',
+ why:'אחרי תיאום הציפיות ראינו שרוב העבודה בקבוצה נופלת על שניים-שלושה חניכים. רוצים שכולם ייקחו חלק.',
+ what:'עומדים במעגל ומעבירים כדור צמר. מי שמחזיק אותו אומר משהו שהוא תורם לקבוצה, ומחזיק בחוט.',
+ lead:'עומר מסביר ומוביל. נועה עומדת במעגל ועוזרת למי שמתבייש.',
+ gear:'כדור צמר, פתקים, טושים',
+ questions:'מה קרה לרשת כשמישהו עזב? איפה זה קורה אצלנו בקבוצה?',
+ adapt:'חניך שלא רוצה לדבר יכול לכתוב. אם מגיעים פחות מ-10 חניכים, עושים קבוצה אחת.',
+ after:'רוב החניכים השתתפו. בפעם הבאה נקצר את ההסבר ונשאיר יותר זמן לעיבוד.',
+ prep:'לקנות אדמה לשתילה'};
+const CHECKS=['יש יעד אחד שאפשר לבדוק בסוף הפעולה','הזמנים מסתדרים עם אורך הפעולה','בכל שלב ברור מי מוביל ואיך השאר עוזרים','יש פתיחה, התנסות ועיבוד שסוגר','יש התאמה או חלופה, כדי שלכל חניך תהיה דרך להשתתף','לכל משימת הכנה יש אחראי ומועד'];
+/* משימות הכנה: [מזהה, ימים לפני הפעולה, משימה, תנאי] */
+const PREP=[
+ ['idea',7,'בחירת נושא ומטרה, ושיחה קצרה בצוות על חלוקת התפקידים',''],
+ ['src',6,'קריאת הפעולה מהמאגר והתאמה לקבוצה שלנו','src'],
+ ['draft',5,'שליחת טיוטה למד"ב/ית',''],
+ ['place',5,'תיאום המקום: חדר, חווה או שטח','place'],
+ ['fix',4,'עדכון הפעולה לפי ההערות של המד"ב/ית',''],
+ ['pub',3,'פרסום לחניכים: יום, שעה, מקום ומה להביא',''],
+ ['mat',2,'הכנת חומרים: כרטיסיות, דפים, שלטים','mat'],
+ ['gear',2,'איסוף וספירת ציוד','gear'],
+ ['remind',1,'תזכורת לחניכים בקבוצה',''],
+ ['team',1,'חלוקת תפקידים סופית בצוות: מי מוביל כל חלק',''],
+ ['setup',0,'הגעה חצי שעה לפני וסידור המקום',''],
+ ['after',0,'דקה לצוות אחרי הפעולה: מה ראינו, מה נשנה','']];
+
+/* ============ עזרים ============ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const pad=x=>String(x).padStart(2,'0');
+const fmtD=iso=>{if(!iso)return '';const[y,m,d]=iso.split('-');return `${d}.${m}`};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function curPeriod(d=new Date()){const m=d.getMonth()+1;return m===9?'ראשית':m<=11&&m>=10?'חיבורים':m===12||m===1?'התעוררות':m<=3?'צמיחה':m<=5?'מקורות':'זרעי קיץ'}
+function waPhone(p){let x=String(p||'').replace(/\D/g,'');if(x.startsWith('0'))x='972'+x.slice(1);return x}
+
+/* ============ מצב ============ */
+const KEY='peula-v2';
+function newPeula(){return{id:uid(),name:'',topic:'',grade:"ז'-ח'",group:'',team:'',date:'',time:'',place:'',dur:60,kids:'',goal:'',yaad:'',why:'',source:null,
+  blocks:[{t:'פתיחה וקליטה',min:10,what:'',lead:'',method:'',gear:''},{t:'התנסות מרכזית',min:35,what:'',lead:'',method:'',gear:''},{t:'עיבוד וסיום',min:15,what:'',lead:'',method:'',gear:''}],
+  prepDone:{},prepWho:{},extraPrep:[],questions:'',adapt:'',after:'',checks:{},updated:Date.now(),example:false}}
+function examplePeula(){const p=newPeula();const d=new Date();d.setDate(d.getDate()+6);
+  Object.assign(p,{example:true,name:'כולנו בקשר',topic:'אחריות מתוך שייכות',grade:"ז'-ח'",group:'קבוצת ז\' ב',team:'נועה, עומר',date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,time:'17:30',place:'המועדון',dur:60,kids:'18',
+  goal:EXS.goal,yaad:EXS.yaad,
+  why:'הקבוצה התחילה להיפגש קבוע, ויש מעט חניכים שעושים את רוב העבודה. ממשיך את פעולת תיאום הציפיות.',
+  source:CAT.find(x=>x.t==='אחריות')||null,
+  blocks:[{t:'פתיחה: רשת הצמר',min:10,what:'עומדים במעגל. מי שמחזיק את כדור הצמר אומר משהו שהוא תורם לקבוצה, מחזיק בחוט וזורק למישהו אחר. בסוף מבקשים מאחד לעזוב: מה קורה לרשת?',lead:'עומר מוביל. נועה עומדת במעגל ועוזרת למי שמתבייש.',method:'לפתיחת נושא',gear:'כדור צמר'},
+   {t:'משימה בקבוצות',min:20,what:'שלוש קבוצות בונות מגדל מכוסות. לכל חניך תפקיד אחד: רק לגעת, רק לדבר או רק לראות. אי אפשר להצליח בלי כולם.',lead:'נועה מסבירה. עומר עובר בין הקבוצות.',method:'לחלוקה לקבוצות',gear:'60 כוסות חד-פעמיות, כיסויי עיניים'},
+   {t:'עיבוד במעגל',min:15,what:'יושבים במעגל ומדברים על המשימה: מה עזר, מה הפריע.',lead:'עומר מנחה. נועה רושמת משפטים על הלוח.',method:'לדיון קבוצתי',gear:'לוח וטוש'},
+   {t:'סיום',min:10,what:'כל חניך כותב על פתק דבר אחד שהוא לוקח עליו אחריות, ותולים את הפתקים על החוט של הרשת.',lead:'נועה מובילה.',method:'',gear:'פתקים, טושים, אטבים'}],
+  questions:'מה קרה כשמישהו לא עשה את התפקיד שלו?\nאיפה בקבוצה שלנו כל אחד חשוב?',
+  adapt:'חניך שלא רוצה לדבר יכול לכתוב. אם יש פחות מ-12 חניכים, עושים שתי קבוצות.',
+  prepWho:{draft:'נועה',pub:'עומר',gear:'נועה',mat:'נועה'}});return p}
+/* ============ דדליינים ============ */
+function prepNeed(c){if(!c)return true;if(c==='src')return !!P.source;if(c==='place')return !!P.place&&!/מועדון|קן|חדר/.test(P.place);if(c==='gear')return allGear().length>0;if(c==='mat')return P.blocks.some(b=>/כרטיס|דף|דפים|שלט|הדפס|פתק/.test(b.what+' '+b.gear));return true}
+function prepList(){
+  const base=PREP.filter(x=>prepNeed(x[3])).map(([id,rel,t])=>({id,rel,t,auto:true}));
+  const all=[...base,...(P.extraPrep||[]).map(x=>({...x,auto:false}))].sort((a,b)=>b.rel-a.rel);
+  const today=new Date();today.setHours(0,0,0,0);
+  return all.map(x=>{let d=null;if(P.date){const[y,m,dd]=P.date.split('-').map(Number);d=new Date(y,m-1,dd-x.rel);if(x.rel>0&&d.getDay()===6)d.setDate(d.getDate()-1)}
+    const done=!!P.prepDone[x.id];return{...x,d,done,who:P.prepWho[x.id]||'',late:d&&!done&&d<today,today:d&&!done&&+d===+today}})}
+const WEEK=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const dLabel=x=>x.d?`${x.rel===0?'ביום הפעולה':'יום '+WEEK[x.d.getDay()]} ${pad(x.d.getDate())}.${pad(x.d.getMonth()+1)}`:(x.rel===0?'ביום הפעולה':`${x.rel} ימים לפני`);
+function nextPrep(p){const keep=P;P=p;const L=prepList().filter(x=>!x.done);P=keep;return L[0]||null}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&o.v===1?o:null}catch(e){return null}}
+let ST=load()||{v:1,list:[],mad:{name:'',phone:''},me:''};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+let P=null,view='home',step=1,libPer=curPeriod(),libQ='';
+
+/* ============ חישובים ============ */
+const used=()=>P.blocks.reduce((s,b)=>s+n0(b.min),0);
+const allGear=()=>[...new Set(P.blocks.flatMap(b=>String(b.gear||'').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean)))];
+function peulaText(c){
+  const cut=s=>c&&s.length>90?s.slice(0,88)+'…':s;
+  const g=allGear(),q=String(P.questions||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const L=[`*פעולה: ${P.name||'בלי שם'}*`,[P.grade&&'שכבה '+P.grade,P.group,P.team&&'מדריכים: '+P.team].filter(Boolean).join(' · '),[P.date&&fmtD(P.date),P.time,P.place,P.dur&&P.dur+' דקות',P.kids&&P.kids+' חניכים'].filter(Boolean).join(' · '),''];
+  if(P.topic)L.push('*נושא:* '+P.topic);
+  if(P.erech)L.push('*ערך:* '+P.erech);
+  if(P.goal)L.push('*מטרה:* '+P.goal);
+  if(P.yaad)L.push('*יעד:* '+P.yaad);
+  if(P.why&&!c)L.push('*למה עכשיו:* '+P.why);
+  L.push('','*לפני הפעולה:*',...prepList().filter(x=>!c||!x.done).map(x=>c?`☐ ${x.t.split(':')[0]} · ${x.who||'לשיבוץ'} · ${x.d?pad(x.d.getDate())+'.'+pad(x.d.getMonth()+1):dLabel(x)}`:`${x.done?'✓':'☐'} ${x.t} · ${x.who||'לשיבוץ'} · ${dLabel(x)}`),'');
+  L.push('*בזמן הפעולה:*');let t=0;
+  P.blocks.forEach((b,k)=>{L.push(`${k+1}. ${b.t||'שלב'} (${n0(b.min)} דק')`);t+=n0(b.min);if(b.what)L.push('   מה החניכים עושים: '+cut(b.what));if(b.lead)L.push('   מי מוביל: '+cut(b.lead));if(b.method&&!c)L.push('   מתודה: '+b.method);if(b.gear&&!c)L.push('   ציוד: '+b.gear)});
+  L.push(`סה"כ ${used()} מתוך ${P.dur} דקות`,'');
+  if(q.length)L.push('*שאלה לסיום:*',...q.map(x=>'• '+x),'');
+  if(g.length)L.push('*ציוד:*',g.join(', '),'');
+  if(P.adapt)L.push('*התאמה או חלופה:*',P.adapt,'');
+  if(P.after)L.push('*דקה לצוות אחרי הפעולה:*',P.after,'');
+  if(P.source)L.push('*מבוסס על:* '+P.source.t,P.source.u,'');
+  L.push(`${ST.me?ST.me+', ':''}אשמח להערות 🙏`);
+  return L.join('\n')}
+
+/* ============ רינדור ============ */
+const X=(key,target)=>`<div class="ex"><b>דוגמה</b><span>${esc(EXS[key])}</span><button type="button" data-ex="${key}" data-target="${target||key}" aria-label="הכנסת הדוגמה לשדה">להכניס</button></div>`;
+function render(){
+  const home=view==='home'||view==='see'||view==='read'||view==='lib';
+  $('#top').hidden=home;$('#steps').hidden=home;
+  if(view==='see'){$('#main').innerHTML=seeHTML();return}
+  if(view==='read'){$('#main').innerHTML=readHTML();return}
+  if(view==='lib'){$('#main').innerHTML=libPageHTML();return}
+  if(home){$('#main').innerHTML=homeHTML();return}
+  $('#hName').textContent=P.name||'פעולה חדשה';
+  $('#hSub').textContent=[P.grade,P.date?fmtD(P.date):'',P.dur+' דק\''].filter(Boolean).join(' · ');
+  const late=prepList().filter(x=>x.late).length;
+  $('#steps').innerHTML=[['1','רעיון'],['2','הכנות'],['3','מהלך'],['4','שליחה']].map(([n,l])=>`<button data-step="${n}"${+n===step?' aria-current="step"':''}><span class="n">${n}</span><span class="lbl">${l}${n==='2'&&late?` <span class="late-dot" aria-label="${late} באיחור">${late}</span>`:''}</span></button>`).join('');
+  $('#main').innerHTML=(P.example?`<div class="banner warn">זו פעולה לדוגמה, כדי שתראו איך זה נראה. <button class="btn sm" data-act="new">פעולה חדשה משלי</button></div>`:'')+[s1,sPrep,s2,s3][step-1]();
+  const w=$('#wordBtn');if(w)w.hidden=!DL;
+  persist()}
+function persist(){if(!P||P.example)return;P.updated=Date.now();const i=ST.list.findIndex(x=>x.id===P.id);if(i<0)ST.list.unshift(P);else ST.list[i]=P;save();cloudPut(P)}
+
+function heroSVG(){
+  const N=12,R=170,cx=400,cy=130;
+  const kids=Array.from({length:N},(_,k)=>{const a=k/N*Math.PI*2+0.26,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*0.42;return `<g><circle class="${k%3?'c-kid':'c-kid2'}" cx="${x.toFixed(1)}" cy="${(y-12).toFixed(1)}" r="9"/><rect class="${k%3?'c-kid':'c-kid2'}" x="${(x-9).toFixed(1)}" y="${(y-3).toFixed(1)}" width="18" height="20" rx="8"/></g>`}).join('');
+  return `<svg viewBox="0 0 800 250" role="img" aria-label="איור: חניכים יושבים במעגל">
+    <rect class="c-sea" width="800" height="250"/>
+    <ellipse class="c-ring" cx="${cx}" cy="${cy}" rx="250" ry="112"/><ellipse class="c-ring" cx="${cx}" cy="${cy}" rx="330" ry="140"/>
+    <ellipse cx="${cx}" cy="${cy+4}" rx="${R+30}" ry="${R*0.42+26}" fill="var(--card)" opacity=".7"/>
+    ${kids}
+    <circle class="c-center" cx="${cx}" cy="${cy+2}" r="14"/><path d="M${cx} ${cy-6} l4 8 h-8z" fill="var(--card)"/>
+  </svg>`}
+function homeHTML(){
+  const mine=ST.list.filter(x=>!x.example),fbs=C.me?fbForMe().slice(0,3):[],r=roleOf();
+  const madab=C.me&&Object.entries(C.people).find(([u,p])=>u!==C.uid&&p.ys===C.me.ys&&p.role==='madab');
+  if(madab&&!ST.mad.name){ST.mad.name=madab[1].name;save()}
+  return `<div class="home">
+  <section class="hero">${heroSVG()}<div class="txt">
+    <h1>הכלי לתכנון פעולה</h1>${C.me?`<p class="mode">מצב ${ROLES[r].t}</p>`:''}
+    <p class="lead">בונים פעולה בארבעה צעדים: רעיון, הכנות עם דדליינים, מהלך ושליחה למד"ב/ית. עם מאגר הפעולות והמתודות של נוער השומר.</p>
+    <div class="row"><button class="btn aqua big" data-act="new">פעולה חדשה</button><button class="btn" data-c="lib">מאגר הפעולות</button><button class="btn" data-act="example">פעולה לדוגמה</button></div>
+  </div></section>
+  ${noWriteNote()}${cloudBar()}
+  ${fbs.length?`<section class="card"><header><h2>תשובות שקיבלת</h2></header>${fbs.map(f=>{const p=ST.list.find(x=>x.id===f.pid);return `<div class="fb ${f.verdict}"><b>${esc((C.people[f.by]||{}).name||'')}</b> על <b>${esc(p?p.name||'פעולה':'פעולה')}</b> ${chip(f.verdict==='ok'?'ok':'fix')}<p>${esc(f.text||'')}</p>${p?`<button class="btn sm" data-open="${p.id}">פתיחת הפעולה</button>`:''}</div>`}).join('')}</section>`:''}
+  ${teamHTML()}
+  ${mine.length?`<section class="card"><header><h2>הפעולות שלי</h2></header><div class="mylist">${mine.map(x=>{const n=nextPrep(x);return `<div class="it"><div><b>${esc(x.name||'פעולה בלי שם')}</b> ${C.me?chip(statusOf(x)):''}<div class="small muted">${esc([x.grade,x.date?fmtD(x.date):'',x.topic].filter(Boolean).join(' · '))}</div>${n?`<div class="meta" style="margin-top:4px"><span class="when ${n.late?'late':n.today?'today':''}">${n.late?'באיחור: ':'הבא: '}${esc(n.t)} · ${dLabel(n)}</span></div>`:''}</div><div class="row"><button class="btn sm pri" data-open="${x.id}">פתיחה</button><button class="btn sm ghost" data-del="${x.id}">מחיקה</button></div></div>`}).join('')}</div></section>`:''}
+  ${r==='madab'&&C.me?'':`  <section class="card"><header><h2>מי המד"ב/ית שלי?</h2></header>
+    <p class="small muted">נשמר פעם אחת, וכל פעולה נשלחת אליו/ה בוואטסאפ בלחיצה.</p>
+    <div class="grid">
+      ${C.me?'':`<label class="f"><span>השם שלי</span><input id="me" data-st="me" value="${esc(ST.me)}" autocomplete="given-name"></label>`}
+      <label class="f"><span>שם המד"ב/ית</span><input id="madn" data-st="mad.name" value="${esc(ST.mad.name)}"></label>
+      <label class="f"><span>הטלפון של המד"ב/ית</span><input id="madp" data-st="mad.phone" value="${esc(ST.mad.phone)}" type="tel" inputmode="tel" placeholder="050-0000000"></label>
+    </div>${madab?`<p class="small muted">${esc(madab[1].name)} רשום/ה כמד"ב של היישוב, ורואה את הפעולות שלך גם בלי וואטסאפ.</p>`:''}</section>`}
+  ${ownerHTML()}
+  ${yearHTML(false)}
+  </div>`}
+
+function s1(){
+  const per=libPer,q=libQ.trim();
+  const list=q?libFind(q):perList(per,P.grade);
+  return `<section class="card"><header><h2>על מה הפעולה?</h2></header>
+    <label class="f"><span>שם הפעולה</span><input id="p-name" data-k="name" value="${esc(P.name)}" placeholder="שם קצר שהחניכים יזכרו"></label>${X('name')}
+    <label class="f"><span>נושא</span><input id="p-topic" data-k="topic" value="${esc(P.topic)}" placeholder="על מה הפעולה, במילה או שתיים"></label>${X('topic')}
+    <div class="f"><span class="small muted" style="font-weight:700">איזה ערך של התנועה הפעולה מחזקת? (לא חובה)</span><div class="chips">${VALUES.map(([v,d])=>`<button class="chip" data-erech="${esc(v)}" aria-pressed="${P.erech===v}" title="${esc(d)}">${esc(v)}</button>`).join('')}</div></div>
+    <div class="grid">
+      <div class="f"><label class="f"><span>הקבוצה</span><input id="p-group" data-k="group" value="${esc(P.group)}"></label>${X('group')}</div>
+      <div class="f"><label class="f"><span>המדריכים</span><input id="p-team" data-k="team" value="${esc(P.team)}" placeholder="שמות, מופרדים בפסיק"></label>${X('team')}</div>
+    </div>
+    <div class="f"><span class="small muted" style="font-weight:700">שכבה</span><div class="pick">${GRADES.map(g=>`<button data-grade="${g}" aria-pressed="${P.grade===g}">${g}</button>`).join('')}</div></div>
+    <div class="f"><span class="small muted" style="font-weight:700">כמה זמן?</span><div class="pick">${DURS.map(d=>`<button data-dur="${d}" aria-pressed="${+P.dur===d}">${d} דק'</button>`).join('')}</div></div>
+    <div class="grid">
+      <label class="f"><span>תאריך הפעולה</span><input id="p-date" data-k="date" data-re="1" type="date" value="${esc(P.date)}"></label>
+      <label class="f"><span>שעה</span><input id="p-time" data-k="time" type="time" value="${esc(P.time)}"></label>
+      <label class="f"><span>מקום</span><input id="p-place" data-k="place" value="${esc(P.place)}" placeholder="מועדון, חווה, שטח..."></label>
+      <label class="f"><span>כמה חניכים?</span><input id="p-kids" data-k="kids" type="number" min="1" inputmode="numeric" value="${esc(P.kids)}"></label>
+    </div>
+    ${P.date?'':'<p class="small muted">עם תאריך, הכלי מחשב דדליין לכל הכנה: טיוטה למד"ב/ית, פרסום לחניכים, ציוד ותזכורת.</p>'}
+    <div class="vs" aria-label="מה ההבדל בין מטרה ליעד">
+      <div><b>מטרה</b>לאן רוצים להגיע. משהו גדול, שלא נגמר בפעולה אחת. מתחילים ב"החניכים ירגישו / יבינו / יכירו".</div>
+      <div><b>יעד</b>מה יקרה בפועל עד סוף הפעולה, ואפשר לבדוק אם קרה. מתחילים ב"עד סוף הפעולה החניכים יבחרו / יכתבו / יחלקו".</div>
+    </div>
+    <label class="f"><span>מטרה</span><textarea id="p-goal" data-k="goal" rows="2" placeholder="החניכים ירגישו / יבינו / יכירו...">${esc(P.goal)}</textarea></label>${X('goal')}
+    <label class="f"><span>יעד לפעולה הזאת</span><textarea id="p-yaad" data-k="yaad" rows="2" placeholder="עד סוף הפעולה החניכים יבחרו / יכתבו / יחלקו...">${esc(P.yaad)}</textarea></label>${X('yaad')}
+    <label class="f"><span>למה עכשיו?</span><textarea id="p-why" data-k="why" rows="2" placeholder="מה קורה בקבוצה, ואיך הפעולה ממשיכה את מה שעשינו קודם?">${esc(P.why)}</textarea></label>${X('why')}
+  </section>
+  <section class="card" aria-labelledby="lib-h"><header><h2 id="lib-h">מחפשים רעיון?</h2></header>
+    ${perNote()}
+    ${aiHTML()}
+    ${AI.note?`<div class="banner ok">${esc(AI.note)}</div>`:''}
+    <h3>מאגר הפעולות של התנועה</h3>
+    <p class="small muted">הפעולות של נוער השומר, לפי גלגל הפעילות. מה שמתאים לשכבה שלכם מופיע ראשון. פותחים פעולה וקוראים אותה כאן, ואפשר לייבא אותה כמו שהיא: החלקים, המטרות, שאלות הדיון והנספחים נכנסים לפעולה שלך.</p>
+    <label class="f"><span>חיפוש חופשי</span><input id="libq" value="${esc(libQ)}" placeholder="למשל: שוויון, חווה, קבלת החלטות" autocomplete="off"></label>
+    <div class="chips" role="group" aria-label="תקופה בשנה">${PERIODS.map(([p,d])=>`<button class="chip" data-per="${p}" aria-pressed="${!q&&p===per}" title="${d}">${p}${p===curPeriod()?' · עכשיו':''}</button>`).join('')}</div>
+    <div class="lib" id="lib">${libHTML(list,q)}</div><div class="lib" id="live"${LIVE.off?' hidden':''}>${q&&LIVE.q===q?liveHTML():''}</div>
+    ${P.source?`<div class="banner ok">הפעולה מבוססת על: ${P.source.id?`<button class="linkish" data-read="${P.source.id}">${esc(P.source.t)}</button>`:`<a href="${esc(P.source.u)}" target="_blank" rel="noopener">${esc(P.source.t)} ↗</a>`} <button class="btn sm ghost" data-act="unsource">הסרה</button></div>`:''}
+    <details><summary class="small" style="cursor:pointer;font-weight:700">עוד מאגרים</summary><div class="links" style="margin-top:8px">${moreLinks()}</div></details>
+  </section>
+  <button class="btn pri big wide" data-step="2">הבא: הכנות ודדליינים ←</button>`}
+function sPrep(){
+  const L=prepList(),late=L.filter(x=>x.late).length,done=L.filter(x=>x.done).length;
+  return `<section class="card"><header><h2>לפני הפעולה</h2><span class="small muted">${done} / ${L.length} בוצעו</span></header>
+    ${P.date?(late?`<div class="banner warn"><b>${late} משימות באיחור.</b> סמנו מה כבר נעשה, או חלקו מחדש.</div>`:'<p class="small muted">הדדליינים מחושבים מתאריך הפעולה, לפי מה שיש בה: ציוד, חומרים, מקום ופעולה מהמאגר.</p>'):`<div class="banner warn">אין תאריך לפעולה, ולכן הדדליינים מוצגים כ"ימים לפני". <button class="btn sm" data-step="1">הוספת תאריך</button></div>`}
+    <div>${L.map(x=>`<div class="prep${x.done?' done':''}">
+      <input type="checkbox" id="pr-${x.id}" data-prep="${x.id}"${x.done?' checked':''} aria-label="בוצע: ${esc(x.t)}">
+      <div><label for="pr-${x.id}" class="t">${esc(x.t)}</label>
+        <div class="meta"><span class="when ${x.done?'ok':x.late?'late':x.today?'today':''}">${x.late?'באיחור · ':x.today?'היום · ':''}${dLabel(x)}</span>
+        <input class="who" id="pw-${x.id}" data-who="${x.id}" value="${esc(x.who)}" placeholder="לשיבוץ" aria-label="מי אחראי/ת">${x.auto?'':`<button class="btn sm ghost" data-delprep="${x.id}">מחיקה</button>`}</div></div></div>`).join('')}</div>
+  </section>
+  ${aidsHTML()}
+  <section class="card"><header><h3>עוד משהו להכין?</h3></header>
+    <div class="grid"><div class="f"><label class="f"><span>מה צריך להכין או לסגור?</span><input id="np-t" placeholder="פעולה קצרה: לקנות, להדפיס, לתאם"></label>${X('prep','np-t')}</div>
+    <label class="f"><span>כמה ימים לפני?</span><select id="np-r">${[7,5,4,3,2,1,0].map(r=>`<option value="${r}"${r===2?' selected':''}>${r?r+' ימים לפני':'ביום הפעולה'}</option>`).join('')}</select></label></div>
+    <button class="btn" data-act="addprep">+ הוספה</button>
+  </section>
+  <button class="btn pri big wide" data-step="3">הבא: מהלך הפעולה ←</button>`}
+function libHTML(list,q){
+  if(!list.length)return `<p class="small muted" style="padding:8px">לא נמצאה פעולה בשם הזה. אפשר לחפש באתר עצמו: <a href="${HS}/?s=${encodeURIComponent(q)}" target="_blank" rel="noopener">חיפוש "${esc(q)}" ↗</a></p>`;
+  return list.map((x,k)=>`<div class="it"><div class="t">${x.id?`<button class="linkish" data-read="${x.id}">${esc(x.t)}</button>`:`<a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)} ↗</a>`}${x.sum?`<div class="per">${esc(x.sum.slice(0,110))}</div>`:''}<div class="per">${esc([q?x.p:'',...(x.ages||[])].filter(Boolean).join(' · '))}</div></div>${x.id?`<button class="btn sm pri" data-read="${x.id}">קריאה וייבוא</button>`:(P&&view==='edit'?`<button class="btn sm" data-src="${CAT.indexOf(x)}">${P.source&&P.source.u===x.u?'נבחרה ✓':'בסיס לפעולה'}</button>`:'')}</div>`).join('')+(q?`<p class="small" style="padding:6px 8px"><a href="${HS}/?s=${encodeURIComponent(q)}" target="_blank" rel="noopener">עוד תוצאות באתר ההדרכה ↗</a></p>`:'')}
+function moreLinks(){
+  const q=P.topic||'';
+  return [[`${HS}/?s=${encodeURIComponent(q)}`,'אתר ההדרכה של נוער השומר',q?`חיפוש "${q}"`:'חיפוש באתר'],
+  [`https://hadracha.org.il/?s=${encodeURIComponent(q)}`,'ספריית הדרכה',q?`חיפוש "${q}"`:'פעולות מוכנות'],
+  [`https://www.kkl.org.il/education/field_active/activities-by-age/${KKL[P.grade]||''}/`,'קק"ל לחינוך',`פעילויות לשכבה ${P.grade}`],
+  ['https://www.documents-hamasa.com/home-1-1-1-2-1-1-2','ספריית המסע בצופים','איך כותבים פעולה, מחוון לבדיקה']]
+  .map(([u,t,d])=>`<a href="${u}" target="_blank" rel="noopener"><b>${esc(t)} ↗</b><span class="small muted">${esc(d)}</span></a>`).join('')}
+
+function s2(){
+  const u=used(),d=n0(P.dur),diff=d-u;
+  return `<section class="card"><header><h2>מהלך הפעולה</h2></header>
+    <div class="timebar" aria-hidden="true">${P.blocks.map((b,k)=>`<i style="width:${Math.max(0,n0(b.min))/Math.max(d,u)*100}%;background:var(${BCOL[k%4]})"></i>`).join('')}</div>
+    <div class="timeinfo" id="timeinfo">${timeInfo()}</div>
+    <p class="tip"><b>טיפ:</b> פתיחה שמכניסה לנושא, גוף עם משחק או משימה, וסיכום שסוגר. שימו לב שהזמנים מסתדרים.</p></section>
+  ${P.blocks.map((b,k)=>`<section class="card block" style="--bc:var(${BCOL[k%4]})" aria-label="שלב ${k+1}">
+    <header><input class="title" id="b-${k}-t" data-b="${k}" data-f="t" value="${esc(b.t)}" aria-label="שם השלב"><input class="mins" id="b-${k}-m" data-b="${k}" data-f="min" type="number" min="0" inputmode="numeric" value="${esc(b.min)}" aria-label="דקות"><span class="small muted">דק'</span></header>
+    <label class="f"><span>מה החניכים עושים?</span><textarea id="b-${k}-w" data-b="${k}" data-f="what" rows="3" placeholder="מה קורה בשלב הזה, צעד אחרי צעד">${esc(b.what)}</textarea></label>${k===0?X('what','b0what'):''}
+    <label class="f"><span>מי מוביל, ואיך שאר המדריכים עוזרים?</span><input id="b-${k}-l" data-b="${k}" data-f="lead" value="${esc(b.lead)}" placeholder="שם המוביל/ה, ומה עושים האחרים"></label>${k===0?X('lead','b0lead'):''}
+    <div class="grid">
+      <label class="f"><span>מתודה</span><select id="b-${k}-me" data-b="${k}" data-f="method"><option value="">בלי</option>${METHODS.map(m=>`<option${b.method===m.t?' selected':''}>${m.t}</option>`).join('')}</select></label>
+      <label class="f"><span>ציוד</span><input id="b-${k}-g" data-b="${k}" data-f="gear" value="${esc(b.gear)}" placeholder="מפרידים בפסיק"></label>
+    </div>${k===0?X('gear','b0gear'):''}
+    <div class="row">${b.method?`<a class="btn sm" href="${(METHODS.find(m=>m.t===b.method)||{}).u}" target="_blank" rel="noopener">רעיונות ל${esc(b.method)} ↗</a>`:''}
+      <span style="flex:1"></span>${k>0?`<button class="btn sm ghost" data-mv="${k}" data-dir="-1" aria-label="העברה למעלה">↑</button>`:''}${k<P.blocks.length-1?`<button class="btn sm ghost" data-mv="${k}" data-dir="1" aria-label="העברה למטה">↓</button>`:''}${P.blocks.length>1?`<button class="btn sm ghost" data-delb="${k}">מחיקה</button>`:''}</div>
+  </section>`).join('')}
+  <button class="btn wide" data-act="addb">+ עוד שלב</button>
+  <section class="card"><header><h2>סיום ושינויים</h2></header>
+    <label class="f"><span>שאלה לסיום עם החניכים</span><textarea id="p-q" data-k="questions" rows="2" placeholder="שאלה בכל שורה">${esc(P.questions)}</textarea></label>${X('questions')}
+    <label class="f"><span>התאמה או חלופה</span><textarea id="p-a" data-k="adapt" rows="2" placeholder="מה נשנה כדי שלכל חניך תהיה דרך להשתתף, או אם הכמות, הזמן או המקום משתנים?">${esc(P.adapt)}</textarea></label>${X('adapt')}
+    <label class="f"><span>דקה לצוות אחרי הפעולה</span><textarea id="p-af" data-k="after" rows="2" placeholder="ממלאים אחרי: מה ראינו אצל החניכים, ומה נשנה בפעם הבאה?">${esc(P.after)}</textarea></label>${X('after')}
+  </section>
+  <button class="btn pri big wide" data-step="4">הבא: בדיקה ושליחה ←</button>`}
+function timeInfo(){const u=used(),d=n0(P.dur),diff=d-u;return `<span>${u} מתוך ${d} דקות</span><span class="${diff<0?'neg':''}" style="font-weight:700;color:var(${diff<0?'--bad':diff>10?'--warn':'--ok'})">${diff<0?`חורג ב-${-diff} דק'`:diff>10?`נשארו ${diff} דק' פנויות`:'הזמנים מסתדרים ✓'}</span>`}
+
+function s3(){
+  const okN=CHECKS.filter((_,k)=>P.checks[k]).length,wa=waPhone(ST.mad.phone),txt=peulaText();
+  const waUrl=`https://wa.me/${wa}?text=${encodeURIComponent(peulaText(true))}`;
+  return `<section class="card"><header><h2>בדיקה לפני שליחה</h2><span class="small muted">${okN} / ${CHECKS.length}</span></header>
+    <div class="checks">${CHECKS.map((c,k)=>`<label><input type="checkbox" id="c-${k}" data-chk="${k}"${P.checks[k]?' checked':''}><span>${c}</span></label>`).join('')}</div></section>
+  <section class="card"><header><h2>שליחה ${ST.mad.name?'ל'+esc(ST.mad.name):'למד"ב/ית'}</h2><span class="status" id="st" role="status"></span></header>
+    ${wa.length<11?`<div class="grid"><label class="f"><span>שם המד"ב/ית</span><input id="madn2" data-st="mad.name" value="${esc(ST.mad.name)}"></label><label class="f"><span>הטלפון של המד"ב/ית</span><input id="madp2" data-st="mad.phone" data-re="1" value="${esc(ST.mad.phone)}" type="tel" inputmode="tel" placeholder="050-0000000"></label></div>`:''}
+    <a class="btn aqua big wide" id="waBtn" href="${waUrl}" target="_blank" rel="noopener">שליחה בוואטסאפ${ST.mad.name?' ל'+esc(ST.mad.name):''}</a>
+    <p class="small muted">${wa.length<11?'בלי מספר, וואטסאפ ייפתח ותבחרו למי לשלוח.':'וואטסאפ ייפתח עם הפעולה כתובה בקיצור. נשאר רק ללחוץ שליחה.'} הנוסח המלא מועתק גם ללוח, אם תרצו להדביק אותו. <button class="btn sm ghost" data-act="chmad">${wa.length<11?'':'החלפת מד"ב/ית'}</button></p>
+    <div class="row"><button class="btn" data-act="copy">העתקת הפעולה</button><button class="btn" data-act="word" id="wordBtn" hidden>הורדה כקובץ Word</button></div>
+  </section>
+  ${myFbHTML()}
+  <section class="card"><header><h2>כך זה ייראה</h2></header><pre class="out" id="out">${esc(txt)}</pre></section>`}
+function myFbHTML(){if(!C.me)return '';const L=fbForMe().filter(f=>f.pid===P.id);const st=statusOf(P);
+  return `<section class="card"><header><h2>מה המד"ב אמר/ה</h2>${chip(st)}</header>${L.length?L.map(f=>`<div class="fb ${f.verdict}"><b>${esc((C.people[f.by]||{}).name||'')}</b> <span class="small muted">${new Date(f.at).toLocaleDateString('he-IL')}</span><p>${esc(f.text||'')}</p></div>`).join(''):`<p class="small muted">${P.sentAt?'עוד אין תשובה. היא תופיע כאן.':'אחרי השליחה, התשובה תופיע כאן.'}</p>`}</section>`}
+function perNote(){const per=P.date?curPeriod(new Date(P.date)):curPeriod(),i=PER_INFO[per]||{};return `<p class="tip"><b>התקופה: ${per}.</b> ${esc(i.theme||'')}${i.dates&&i.dates.length?' · '+esc(i.dates.join(' · ')):''}</p>`}
+
+/* ============ אירועים ============ */
+function setSt(path,v){if(path==='me')ST.me=v;else ST.mad[path.split('.')[1]]=v;save()}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.st){setSt(el.dataset.st,el.value);if(view!=='home'&&step===4){const o=$('#out');if(o)o.textContent=peulaText();const w=$('#waBtn');if(w)w.href=`https://wa.me/${waPhone(ST.mad.phone)}?text=${encodeURIComponent(peulaText(true))}`}return}
+  if(el.id==='libq'){libQ=el.value;const q=libQ.trim();clearTimeout(window._lt);window._lt=setTimeout(()=>liveSearch(q),400);$('#lib').innerHTML=libHTML(q?libFind(q):perList(libPer,P?P.grade:''),q);document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',String(!q&&b.dataset.per===libPer)));return}
+  if(!P)return;
+  if(el.dataset.prep){if(el.checked)P.prepDone[el.dataset.prep]=true;else delete P.prepDone[el.dataset.prep];if(P.example)P.example=false;render();return}
+  if(el.dataset.who){P.prepWho[el.dataset.who]=el.value;if(P.example)P.example=false;persist();return}
+  if(el.dataset.k){P[el.dataset.k]=el.value;if(P.example)P.example=false}
+  else if(el.dataset.b!==undefined){P.blocks[+el.dataset.b][el.dataset.f]=el.value;if(P.example)P.example=false;if(el.dataset.f==='method'){render();return}}
+  else if(el.dataset.chk!==undefined){P.checks[el.dataset.chk]=el.checked;render();return}
+  else return;
+  persist();
+  if(el.dataset.k==='name')$('#hName').textContent=P.name||'פעולה חדשה';
+  if(step===3&&el.dataset.f==='min'){const ti=$('#timeinfo');if(ti)ti.innerHTML=timeInfo();const bar=document.querySelector('.timebar');if(bar){const u=used(),d=n0(P.dur);bar.innerHTML=P.blocks.map((b,k)=>`<i style="width:${Math.max(0,n0(b.min))/Math.max(d,u)*100}%;background:var(${BCOL[k%4]})"></i>`).join('')}}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.re&&view!=='home')render()});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#waBtn')){try{navigator.clipboard.writeText(peulaText()).catch(()=>{})}catch(err){}if(P&&!P.example){P.sentAt=Date.now();persist()}return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go==='home'){view='home';render();scrollTo({top:0});return}
+  if(b.dataset.step){step=+b.dataset.step;render();scrollTo({top:0});return}
+  if(b.dataset.open){P=ST.list.find(x=>x.id===b.dataset.open);view='edit';step=1;render();scrollTo({top:0});return}
+  if(b.dataset.del){if(b.dataset.sure){ST.list=ST.list.filter(x=>x.id!==b.dataset.del);cloudDel(b.dataset.del);save();render();return}b.dataset.sure='1';b.textContent='בטוח/ה?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='מחיקה'}},3000);return}
+  if(b.dataset.grade){P.grade=b.dataset.grade;render();return}
+  if(b.dataset.dur){P.dur=+b.dataset.dur;render();return}
+  if(b.dataset.per){libPer=b.dataset.per;libQ='';render();return}
+  if(b.dataset.erech){P.erech=P.erech===b.dataset.erech?'':b.dataset.erech;if(P.example)P.example=false;render();return}
+  if(b.dataset.live){P.source={t:b.dataset.lt,u:b.dataset.live,p:''};if(!P.name)P.name=b.dataset.lt;if(P.example)P.example=false;render();return}
+  if(b.dataset.src!==undefined){const x=CAT[+b.dataset.src];P.source=x;if(!P.name)P.name=x.t;if(P.example)P.example=false;render();return}
+  if(b.dataset.mv){const k=+b.dataset.mv,j=k+ +b.dataset.dir;[P.blocks[k],P.blocks[j]]=[P.blocks[j],P.blocks[k]];render();return}
+  if(b.dataset.ex){const key=b.dataset.ex,tg=b.dataset.target,val=EXS[key];
+    if(tg==='np-t'){$('#np-t').value=val;$('#np-t').focus();return}
+    const m=tg.match(/^b(\d+)(\w+)$/),cur=m?P.blocks[+m[1]][m[2]]:P[tg];
+    if(String(cur||'').trim()&&!b.dataset.sure){b.dataset.sure='1';b.textContent='להחליף?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='להכניס'}},3000);return}
+    if(m)P.blocks[+m[1]][m[2]]=val;else P[tg]=val;if(P.example)P.example=false;render();return}
+  if(b.dataset.delprep){P.extraPrep=P.extraPrep.filter(x=>x.id!==b.dataset.delprep);render();return}
+  if(b.dataset.delb){P.blocks.splice(+b.dataset.delb,1);render();return}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='new'){P=newPeula();view='edit';step=1;libQ='';render();scrollTo({top:0});$('#p-name')?.focus();return}
+  if(a==='example'){P=examplePeula();view='edit';step=1;render();scrollTo({top:0});return}
+  if(a==='unsource'){P.source=null;render();return}
+  if(a==='addb'){P.blocks.splice(Math.max(0,P.blocks.length-1),0,{t:'שלב חדש',min:10,what:'',lead:'',method:'',gear:''});render();return}
+  if(a==='addprep'){const t=$('#np-t').value.trim();if(!t){$('#np-t').focus();return}(P.extraPrep=P.extraPrep||[]).push({id:'x'+uid(),t,rel:+$('#np-r').value});if(P.example)P.example=false;render();return}
+  if(a==='chmad'){ST.mad={name:'',phone:''};save();render();return}
+  if(a==='copy'){const st=$('#st');try{await navigator.clipboard.writeText(peulaText());st.textContent='הועתק ✓'}catch(err){const r=document.createRange();r.selectNodeContents($('#out'));const s=getSelection();s.removeAllRanges();s.addRange(r);st.textContent='הטקסט סומן. העתיקו ידנית.'}setTimeout(()=>st.textContent='',3000);return}
+  if(a==='word'){const st=$('#st');try{const html=`<html dir="rtl" lang="he"><head><meta charset="utf-8"><title>${esc(P.name)}</title></head><body style="font-family:Arial;direction:rtl"><pre style="font-family:Arial;white-space:pre-wrap;font-size:13pt">${esc(peulaText().replace(/\*/g,''))}</pre></body></html>`;await DL.save({filename:`פעולה - ${P.name||'בלי שם'}.doc`,data:new Blob(['﻿'+html],{type:'application/msword'})});st.textContent='הקובץ ירד ✓'}catch(err){st.textContent=err&&err.code==='declined'?'ההורדה בוטלה.':'לא ניתן להוריד כאן. אפשר להעתיק.'}return}
+});
+/* ============ הלוח השנתי וערכי התנועה (מאתר נוער השומר, נבדק 10.12.2026) ============ */
+const YEAR_SRC='https://noar.hashomer.org.il/actions/גלגל-הפעילות-שלנו/';
+const PER_INFO={
+ 'ראשית':{theme:'בניית הקבוצה והנורמות: היכרות, הקבוצה שלי, תיאום ציפיות, חגי תשרי',dates:['חגי תשרי','חג המעלות','מפעל סוכות לזכר יוסי יפה']},
+ 'חיבורים':{theme:'זהות אישית ומעגלי שייכות: אני ואת/ה, חיים דמוקרטיים, אחריות מתוך שייכות',dates:['יום הזיכרון לרבין','כ"ט בנובמבר','חנוכה: אירוע קהילתי, מסע לט\'-יב\'']},
+ 'התעוררות':{theme:'צדק חברתי: שוויון ערך האדם, ערבות הדדית, אומץ אזרחי',dates:['מעשה חברתי','טיול חורף']},
+ 'צמיחה':{theme:'אדם ואדמה: ט"ו בשבט, חקלאות, אחריות סביבתית, מצרכנות ליצרנות',dates:['ט"ו בשבט ונטיעות','יום המשפחה','פורים','טיולי פסח']},
+ 'מקורות':{theme:'זהות יהודית וציונית: יום השואה, מגילת העצמאות, אהבת הארץ, מסורת והתחדשות',dates:['יום השואה','יום הזיכרון והעצמאות','שבועות וחג הביכורים']},
+ 'זרעי קיץ':{theme:'סיכום ופרידה, יוצאים מהמסכים, בטיחות בחופש, הכנה לקיץ',dates:['סיכום שנה','מחנה הקיץ']}};
+const VALUES=[['אדמה','שורשים שמצמיחים דרך: חיבור לאדמה, לארץ ולמורשת'],['מעגל','לכל אחד ואחת יש מקום בקבוצה'],['שומר','לוקחים אחריות ופועלים מתוך ערכים. שומר אחי'],['תלמים','מעשייה להשפעה: לעשות ולשנות'],['אומץ אזרחי','לקחת אחריות, ליזום ולהוביל שינוי'],['ערבות הדדית','לראות את האחר ולפעול יחד'],['אהבת הארץ','להכיר, להתחבר ולפעול למענה']];
+/* חיפוש חי באתר ההדרכה (וורדפרס פתוח). אם החיבור חסום, נשארים עם המאגר המובנה. */
+let LIVE={q:'',res:null,busy:false,off:false};
+async function liveSearch(q){
+  if(LIBX.ok)return;if(LIVE.off||!q||q.length<2)return;LIVE.q=q;LIVE.busy=true;
+  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(`${HS}/wp-json/wp/v2/search?search=${encodeURIComponent(q)}&per_page=20&subtype=actions`,{signal:ctl.signal});clearTimeout(t);
+    if(!r.ok)throw 0;const j=await r.json();if(LIVE.q!==q)return;
+    LIVE.res=(Array.isArray(j)?j:[]).filter(x=>x&&typeof x.url==='string'&&x.url.startsWith(HS+'/')).map(x=>({t:String(x.title||'').replace(/&#8211;/g,'–').replace(/&#8217;|&#039;/g,"'").replace(/&quot;|&#8221;|&#8220;/g,'"').replace(/&amp;/g,'&'),u:x.url}));
+  }catch(e){LIVE.res=null;if(!(e&&e.name==='AbortError'))LIVE.off=true}
+  LIVE.busy=false;const box=$('#live');if(box)box.innerHTML=liveHTML()}
+function liveHTML(){if(LIVE.off||!LIVE.q)return '';if(LIVE.busy&&!LIVE.res)return '<p class="small muted">מחפשים באתר...</p>';
+  const known=new Set(CAT.map(x=>decodeURI(x.u)));const extra=(LIVE.res||[]).filter(x=>!known.has(decodeURI(x.u)));
+  if(!extra.length)return '';
+  return `<p class="small" style="font-weight:700;margin-top:6px">עוד באתר ההדרכה:</p>`+extra.map(x=>`<div class="it"><div class="t"><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)} ↗</a></div><button class="btn sm" data-live="${esc(x.u)}" data-lt="${esc(x.t)}">${P&&P.source&&P.source.u===x.u?'נבחרה ✓':'בסיס לפעולה'}</button></div>`).join('')}
+/* ============ ענן: הרשמה לפי יישוב, שלושה מצבים, שמירה משותפת ============ */
+const ROLES={
+ madrich:{t:'מדריך/ה',d:'בונים פעולה, שולחים למד"ב ומקבלים הערות בחזרה.'},
+ mashatz:{t:'מש"צ',d:'מלווים את צוות המדריכים: רואים את הפעולות שלהם, מעירים, ובונים פעולות בעצמכם.'},
+ madab:{t:'מד"ב/ית',d:'רואים את כל הפעולות של המדריכים ביישוב, מה באיחור, ומאשרים או מעירים.'}};
+const C={db:null,user:null,uid:null,owner:false,ready:false,me:null,people:{},ys:[],team:{},fb:{},teamSubs:{},fbSubs:{},pushT:null,err:''};
+let SEE=null,REG=false,FBDRAFT={};
+const roleOf=()=>C.me&&C.me.role||'madrich';
+const ysName=id=>{const y=C.ys.find(x=>x.id===id);if(y)return y.name;const p=Object.values(C.people).find(x=>x.ys===id&&x.ysn);return p?p.ysn:(id||'')};
+const ysId=n=>{let h=5381;for(const ch of norm(n))h=((h*33)^ch.codePointAt(0))>>>0;return 'y'+h.toString(36)};
+const sameYs=uid=>C.me&&C.people[uid]&&C.people[uid].ys===C.me.ys;
+const isLeader=r=>r==='madab'||r==='mashatz';
+const STATUS={draft:['טיוטה',''],sent:['נשלחה','today'],ok:['אושרה','ok'],fix:['צריך תיקון','late']};
+function statusOf(p,ownerUid){
+  const f=latestFb(ownerUid||C.uid,p.id);
+  if(f&&(f.at||0)>=(p.sentAt||0))return f.verdict==='ok'?'ok':'fix';
+  return p.sentAt?'sent':'draft'}
+function latestFb(ownerUid,pid){let best=null;Object.values(C.fb).forEach(L=>(L||[]).forEach(f=>{if(f.to===ownerUid&&f.pid===pid&&(!best||f.at>best.at))best=f}));return best}
+function chip(st){const[t,c]=STATUS[st]||STATUS.draft;return `<span class="when ${c}">${t}</span>`}
+
+/* שמירה לענן: כל פעולה שלי נשמרת ב-pl/<uid>/items/<id> */
+function cloudPut(p){if(!C.db||!C.uid||!C.me||!p||p.example)return;
+  clearTimeout(cloudPut['t'+p.id]);
+  cloudPut['t'+p.id]=setTimeout(()=>{C.db.collection('pl/'+C.uid+'/items').doc(p.id).set(JSON.parse(JSON.stringify({...p,ys:C.me.ys,by:C.uid}))).catch(e=>{C.err='השמירה המשותפת נכשלה. הפעולה שמורה בדפדפן.';const s=$('#cloudSt');if(s)s.textContent=C.err})},700)}
+function cloudDel(id){if(!C.db||!C.uid||!C.me)return;C.db.collection('pl/'+C.uid+'/items').doc(id).delete().catch(()=>{})}
+function pushLocal(){ST.list.filter(x=>!x.example&&!x._cloud).forEach(x=>{x._cloud=1;cloudPut(x)});save()}
+
+/* מעקב אחרי הצוות של היישוב והערות (Firebase: כל שאילתה מסוננת לפי היישוב, כדי שחוקי ההרשאה יאשרו אותה) */
+function onPeople(){
+  if(!C.me)return;
+  const lead=isLeader(roleOf())||C.owner;
+  Object.keys(C.people).forEach(uid=>{
+    const p=C.people[uid];if(!p||p.ys!==C.me.ys)return;
+    if(uid!==C.uid&&lead&&!C.teamSubs[uid])
+      C.teamSubs[uid]=C.db.collection('pl/'+uid+'/items').where('ys','==',C.me.ys).onSnapshot(s=>{C.team[uid]=s.docs.map(d=>d.data()||{}).filter(x=>x.id);if(view==='home'||view==='see')render()},()=>{});
+    if((isLeader(p.role)||uid===C.uid)&&!C.fbSubs[uid]){
+      let q=C.db.collection('fb/'+uid+'/items');
+      if(uid!==C.uid)q=lead?q.where('ys','==',C.me.ys):q.where('to','==',C.uid);
+      C.fbSubs[uid]=q.onSnapshot(s=>{C.fb[uid]=s.docs.map(d=>d.data()||{});if(view==='home'||view==='see'||(view==='edit'&&step===4))render()},()=>{});}
+  })}
+function resetTeam(){Object.values(C.teamSubs).forEach(u=>{try{u()}catch(e){}});Object.values(C.fbSubs).forEach(u=>{try{u()}catch(e){}});C.teamSubs={};C.fbSubs={};C.team={};C.fb={}}
+function resetAll(){resetTeam();['peopleSub','meSub','minesub','ysSub','leadSub'].forEach(k=>{if(C[k]){try{C[k]()}catch(e){}C[k]=null}});C.people={};C.me=null;C.leaders=[];C.grant=null;C.owner=false;C.err=''}
+
+/* ---------- Firebase: כניסה עם גוגל או בקישור למייל ---------- */
+const FB_CFG=window.FB_CFG||null;
+(async()=>{
+  if(!window.firebase||!FB_CFG||!FB_CFG.apiKey){C.ready=true;C.off=true;render();return}
+  try{firebase.initializeApp(FB_CFG)}catch(e){}
+  const auth=firebase.auth(),db=firebase.firestore();C.auth=auth;
+  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+  if(auth.isSignInWithEmailLink(location.href)){
+    let em=localStorage.getItem('peula-email');
+    if(!em)em=prompt('כדי להשלים את הכניסה, כתבו שוב את כתובת המייל:');
+    if(em){try{await auth.signInWithEmailLink(em.trim(),location.href);localStorage.removeItem('peula-email')}catch(e){C.err='הקישור לא תקין או שפג תוקפו. שלחו קישור חדש.'}}
+    history.replaceState(null,'',location.pathname);
+  }
+  auth.onAuthStateChanged(async u=>{
+    resetAll();C.db=null;C.uid=null;
+    if(!u){C.ready=true;render();return}
+    C.db=db;C.uid=u.uid;C.email=String(u.email||'').toLowerCase();C.ready=false;render();
+    try{await db.collection('cfg').doc('admin').get();C.owner=true}catch(e){C.owner=false}
+    try{const g=await db.collection('leaders').doc(C.email).get();C.grant=g.exists?g.data():null}catch(e){C.grant=null}
+    C.ysSub=db.collection('ys').onSnapshot(s=>{C.ys=s.docs.map(d=>({id:d.id,...(d.data()||{})}));if(view==='home')render()},()=>{});
+    if(C.owner)C.leadSub=db.collection('leaders').onSnapshot(s=>{C.leaders=s.docs.map(d=>({email:d.id,...(d.data()||{})}));if(view==='home')render()},()=>{});
+    C.meSub=db.collection('u').doc(C.uid).onSnapshot(d=>{
+      const prev=C.me;C.me=d.exists?d.data():null;C.ready=true;
+      if(C.me&&(!prev||prev.ys!==C.me.ys||prev.role!==C.me.role)){resetTeam();subPeople()}
+      if(C.me&&!C.minesub)subMine();
+      if(view==='home')render()},e=>{C.ready=true;C.err='לא הצלחנו לקרוא את הפרטים שלך. נסו לרענן.';render()});
+  });
+})();
+function subPeople(){
+  if(C.peopleSub){try{C.peopleSub()}catch(e){}}
+  const q=C.owner?C.db.collection('u'):C.db.collection('u').where('ys','==',C.me.ys);
+  C.peopleSub=q.onSnapshot(s=>{C.people={};s.docs.forEach(d=>C.people[d.id]=d.data()||{});if(C.me)C.people[C.uid]=C.me;onPeople();if(view==='home')render()},()=>{})}
+function subMine(){C.minesub=C.db.collection('pl/'+C.uid+'/items').onSnapshot(s=>{let ch=false;
+  s.docs.forEach(d=>{const x=d.data();if(!x||!x.id)return;x._cloud=1;const i=ST.list.findIndex(y=>y.id===x.id);
+    if(i<0){ST.list.push(x);ch=true}else if((x.updated||0)>(ST.list[i].updated||0)){if(!(P&&P.id===x.id&&view==='edit')){ST.list[i]=x;ch=true}}});
+  if(ch){ST.list.sort((a,b)=>(b.updated||0)-(a.updated||0));save();if(view==='home')render()}
+  pushLocal()},()=>{})}
+function signInHTML(){
+  return `<section class="card signin"><header><h2>כניסה</h2></header>
+   <p class="small muted">נכנסים פעם אחת, והפעולות נשמרות בחשבון: נפתחות מכל מכשיר, והמד"ב של היישוב רואה אותן. אפשר גם לעבוד בלי כניסה, ואז הכול נשמר רק בדפדפן הזה.</p>
+   <button class="btn pri big gbtn" data-c="google"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
+   <details><summary class="small" style="cursor:pointer;font-weight:700">אין לי Google: כניסה עם קישור למייל</summary>
+    <div class="row" style="margin-top:8px"><input id="si-email" type="email" inputmode="email" autocomplete="email" placeholder="המייל שלי" style="max-width:280px"><button class="btn" data-c="emaillink">שליחת קישור כניסה</button></div></details>
+   <span class="status" id="siSt" role="status">${esc(C.err||'')}</span>
+  </section>`}
+
+/* ---------- דף הבית לפי מצב ---------- */
+function regHTML(){
+  const r=REG&&C.me?C.me:{name:ST.me||'',role:'madrich',ys:'',group:''};
+  return `<section class="card reg" id="reg"><header><h2>${C.me?'הפרטים שלי':'הרשמה'}</h2></header>
+   <p class="small muted">${C.me?'אפשר לשנות תפקיד או יישוב בכל רגע.':'עוד צעד אחד: שם, יישוב וקבוצה.'}</p>
+   <div class="grid">
+    <label class="f"><span>השם שלי</span><input id="rg-name" value="${esc(r.name)}" autocomplete="given-name"></label>
+    <label class="f"><span>יישוב / קן</span><input id="rg-ys" list="ysl" value="${esc(ysName(C.grant&&!C.owner?C.grant.ys:r.ys))}" placeholder="למשל: כפר קיש"${C.grant&&!C.owner?' readonly':''}><datalist id="ysl">${C.ys.map(y=>`<option value="${esc(y.name)}">`).join('')}</datalist></label>
+    <label class="f"><span>קבוצה או שכבה</span><input id="rg-group" value="${esc(r.group||'')}" placeholder="למשל: ז' ב"></label>
+   </div>
+   ${C.owner?`<div class="f"><span class="small muted" style="font-weight:700">התפקיד שלי</span>
+    <div class="roles">${Object.entries(ROLES).map(([k,v])=>`<button type="button" data-role="${k}" aria-pressed="${r.role===k}"><b>${v.t}</b><span>${v.d}</span></button>`).join('')}</div></div>`
+    :C.grant?`<div class="banner ok">המייל שלך רשום כ<b>${esc((ROLES[C.grant.role]||ROLES.madrich).t)}</b> ב${esc(ysName(C.grant.ys))}. תראו את הפעולות של המדריכים ביישוב.</div>`
+    :`<p class="small muted">נרשמים כמדריך/ה. מד"ב או מש"צ? בקשו מאיתי להוסיף את המייל שלכם, ותקבלו את התפקיד בכניסה הבאה.</p>`}
+   <div class="row"><button class="btn pri" data-c="reg">${C.me?'שמירה':'כניסה'}</button>${C.me?'<button class="btn ghost" data-c="regx">ביטול</button>':''}<span class="status" id="regSt" role="status"></span></div>
+  </section>`}
+function cloudBar(){
+  if(C.off)return '';
+  if(!C.ready)return '<p class="small muted">מתחברים...</p>';
+  if(!C.uid)return signInHTML();
+  if(!C.me||REG)return regHTML();
+  return `<div class="whoami"><div><b>${esc(C.me.name)}</b> · ${ROLES[roleOf()].t} · ${esc(ysName(C.me.ys))}${C.me.group?' · '+esc(C.me.group):''}</div><button class="btn sm ghost" data-c="edit">שינוי</button><button class="btn sm ghost" data-c="signout">יציאה</button><span class="status" id="cloudSt">${esc(C.err)}</span></div>`}
+function noWriteNote(){return ''}
+
+function teamRows(filter){
+  const out=[];
+  Object.entries(C.team).forEach(([uid,L])=>{if(!sameYs(uid))return;(L||[]).forEach(p=>{if(filter&&!filter(p,uid))return;out.push({uid,p,st:statusOf(p,uid),n:nextPrep(p),who:C.people[uid]})})});
+  return out.sort((a,b)=>(a.p.date||'9')<(b.p.date||'9')?-1:1)}
+function teamHTML(){
+  const r=roleOf();if(!C.me||!(isLeader(r)||C.owner))return '';
+  const today=new Date().toISOString().slice(0,10);
+  const rows=teamRows((p)=>!p.date||p.date>=today);
+  const past=teamRows((p)=>p.date&&p.date<today).slice(-6).reverse();
+  const people=Object.entries(C.people).filter(([u,p])=>u!==C.uid&&p.ys===C.me.ys);
+  const wait=rows.filter(x=>x.st==='sent').length,late=rows.filter(x=>x.n&&x.n.late).length;
+  const line=x=>`<div class="it"><div><b>${esc(x.p.name||'פעולה בלי שם')}</b> ${chip(x.st)}
+     <div class="small muted">${esc([x.who&&x.who.name,x.p.group||x.who&&x.who.group,x.p.date?fmtD(x.p.date):'בלי תאריך',x.p.topic].filter(Boolean).join(' · '))}</div>
+     ${x.n?`<div class="meta" style="margin-top:4px"><span class="when ${x.n.late?'late':x.n.today?'today':''}">${x.n.late?'באיחור: ':'הבא: '}${esc(x.n.t)} · ${dLabel(x.n)}</span></div>`:''}</div>
+     <button class="btn sm pri" data-see="${x.uid}|${x.p.id}">צפייה ${r==='madab'||r==='mashatz'?'והערה':''}</button></div>`;
+  return `<section class="card"><header><h2>${r==='madab'?'הפעולות ביישוב':'הצוות שלי'}</h2><span class="small muted">${esc(ysName(C.me.ys))}</span></header>
+    <div class="stats"><div><b>${people.length}</b><span>רשומים ביישוב</span></div><div><b>${rows.length}</b><span>פעולות קרובות</span></div><div class="${wait?'w':''}"><b>${wait}</b><span>מחכות לתשובה</span></div><div class="${late?'l':''}"><b>${late}</b><span>עם הכנה באיחור</span></div></div>
+    ${rows.length?`<div class="mylist">${rows.map(line).join('')}</div>`:`<p class="small muted">${people.length?'עוד אין פעולות קרובות.':'עוד אף אחד לא נרשם ליישוב. שלחו למדריכים את הקישור, והם יבחרו את היישוב בהרשמה.'}</p>`}
+    ${past.length?`<details><summary class="small" style="cursor:pointer;font-weight:700">פעולות שהיו (${past.length})</summary><div class="mylist" style="margin-top:8px">${past.map(line).join('')}</div></details>`:''}
+    ${people.length?`<details><summary class="small" style="cursor:pointer;font-weight:700">מי רשום (${people.length})</summary><ul class="small">${people.map(([u,p])=>`<li>${esc(p.name)} · ${ROLES[p.role]?ROLES[p.role].t:''}${p.group?' · '+esc(p.group):''}</li>`).join('')}</ul></details>`:''}
+  </section>`}
+function ownerHTML(){
+  if(!C.owner||!C.me)return '';
+  return `<section class="card"><header><h2>ניהול יישובים</h2><span class="small muted">רק את/ה רואה את זה</span></header>
+   <p class="small muted">היישובים שמופיעים בהרשמה. מי שנרשם עם שם חדש מופיע גם הוא, ואפשר להוסיף אותו כאן.</p>
+   <div class="chips">${C.ys.map(y=>`<span class="chip static">${esc(y.name)} · ${Object.values(C.people).filter(p=>p.ys===y.id).length} רשומים <button class="btn sm ghost" data-c="ysdel" data-id="${esc(y.id)}" aria-label="הסרת ${esc(y.name)}">×</button></span>`).join('')}</div>
+   ${orphanYs().length?`<p class="small">נרשמו גם ל: ${orphanYs().map(n=>`<button class="chip" data-c="ysadd" data-n="${esc(n)}">+ ${esc(ysName(n))}</button>`).join(' ')}</p>`:''}
+   <div class="row"><input id="ysNew" placeholder="שם יישוב חדש" style="max-width:240px"><button class="btn" data-c="ysadd">הוספה</button></div>
+   <h3>מד"בים ומש"צים</h3>
+   <p class="small muted">מי שנכנס עם מייל מהרשימה מקבל את התפקיד והיישוב. כל השאר נרשמים כמדריכים.</p>
+   ${(C.leaders||[]).length?`<div class="mylist">${C.leaders.map(l=>`<div class="it"><div><b>${esc(l.email)}</b><div class="small muted">${esc((ROLES[l.role]||{}).t||'')} · ${esc(ysName(l.ys))}</div></div><button class="btn sm ghost" data-c="leaddel" data-e="${esc(l.email)}">הסרה</button></div>`).join('')}</div>`:'<p class="small muted">עוד אין.</p>'}
+   <div class="grid"><input id="ld-email" type="email" placeholder="מייל"><select id="ld-role"><option value="madab">מד"ב/ית</option><option value="mashatz">מש"צ</option></select><select id="ld-ys">${C.ys.map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></div>
+   <div class="row"><button class="btn" data-c="leadadd">הוספה לרשימה</button><span class="status" id="ldSt" role="status"></span></div>
+   <label class="f"><span>צפייה ביישוב</span><select id="ysView">${C.ys.map(y=>`<option value="${esc(y.id)}"${C.me.ys===y.id?' selected':''}>${esc(y.name)}</option>`).join('')}</select></label>
+  </section>`}
+function orphanYs(){const known=new Set(C.ys.map(y=>y.id));return [...new Set(Object.values(C.people).map(p=>p.ys).filter(y=>y&&!known.has(y)))]}
+function fbForMe(){const L=[];Object.entries(C.fb).forEach(([by,arr])=>(arr||[]).forEach(f=>{if(f.to===C.uid&&by!==C.uid)L.push({...f,by})}));return L.sort((a,b)=>b.at-a.at)}
+
+/* ---------- צפייה בפעולה של מדריך אחר + הערה ---------- */
+function seeHTML(){
+  const L=C.team[SEE.uid]||[],p=L.find(x=>x.id===SEE.pid);
+  if(!p)return `<section class="card"><p>הפעולה לא נמצאה. אולי נמחקה.</p><button class="btn" data-go="home">חזרה</button></section>`;
+  const keep=P;P=p;const txt=peulaText();const L2=prepList();P=keep;
+  const who=C.people[SEE.uid]||{},st=statusOf(p,SEE.uid);
+  const mine=(C.fb[C.uid]||[]).filter(f=>f.to===SEE.uid&&f.pid===p.id).sort((a,b)=>b.at-a.at);
+  const others=Object.entries(C.fb).filter(([u])=>u!==C.uid).flatMap(([u,arr])=>(arr||[]).filter(f=>f.to===SEE.uid&&f.pid===p.id).map(f=>({...f,by:u})));
+  const all=[...mine.map(f=>({...f,by:C.uid})),...others].sort((a,b)=>b.at-a.at);
+  const lead=isLeader(roleOf())||C.owner;
+  return `<section class="card"><header><h2>${esc(p.name||'פעולה בלי שם')}</h2>${chip(st)}</header>
+    <p class="small muted">${esc([who.name,p.group,p.grade,p.date?fmtD(p.date):'',p.time,p.dur&&p.dur+' דק\''].filter(Boolean).join(' · '))}</p>
+    <div class="prepmini">${L2.map(x=>`<span class="when ${x.done?'ok':x.late?'late':x.today?'today':''}" title="${esc(dLabel(x))}">${x.done?'✓ ':''}${esc(x.t.split(':')[0].split(',')[0])}</span>`).join('')}</div>
+    <pre class="out">${esc(txt)}</pre></section>
+  ${lead?`<section class="card"><header><h2>תשובה ל${esc(who.name||'מדריך/ה')}</h2><span class="status" id="fbSt" role="status"></span></header>
+    <label class="f"><span>מה כדאי לשפר, ומה טוב בפעולה</span><textarea id="fb-text" rows="4" placeholder="משפט על מה שטוב, ומה לשנות לפני הפעולה">${esc(FBDRAFT[SEE.uid+p.id]||'')}</textarea></label>
+    <div class="row"><button class="btn aqua" data-c="fb" data-v="ok">מאשר/ת</button><button class="btn" data-c="fb" data-v="fix">צריך תיקון</button>${window.claude&&claude.use?'<button class="btn ghost" data-c="fbai">הצעה לתשובה מ-Claude</button>':''}</div>
+    <p class="small muted">התשובה מופיעה אצל המדריך/ה בכלי, ליד הפעולה.</p></section>`:''}
+  ${all.length?`<section class="card"><header><h3>תשובות קודמות</h3></header>${all.map(f=>`<div class="fb ${f.verdict}"><b>${esc((C.people[f.by]||{}).name||'')}</b> ${chip(f.verdict==='ok'?'ok':'fix')} <span class="small muted">${new Date(f.at).toLocaleDateString('he-IL')}</span><p>${esc(f.text||'')}</p></div>`).join('')}</section>`:''}
+  <button class="btn wide" data-go="home">חזרה</button>`}
+
+/* ---------- חיפוש חופשי במאגר ורעיונות מ-Claude ---------- */
+const norm=s=>String(s||'').replace(/[֑-ׇ"'׳״\-–—?!.,:()]/g,' ').replace(/\s+/g,' ').trim();
+const stem=w=>w.replace(/^(ו|ה|ב|ל|מ|ש|כ)(?=..)/,'').replace(/(ים|ות|ה)$/,'');
+function libFind(q){
+  const words=norm(q).split(' ').filter(w=>w.length>1).map(stem);
+  if(!words.length)return [];
+  return CAT.map(x=>{const hay=norm(x.t+' '+x.p+' '+(PER_INFO[x.p]||{}).theme+' '+(x.k||'')).split(' ').map(stem).join(' ');
+    let s=0;words.forEach(w=>{if(hay.includes(w))s+=norm(x.t).includes(w)?3:1});return{x,s}}).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).map(o=>o.x).slice(0,60)}
+let AI={q:'',busy:false,ideas:null,err:''},SAMPLE;
+async function getSample(){if(SAMPLE!==undefined)return SAMPLE;try{SAMPLE=window.claude&&claude.use?await claude.use('sample'):null}catch(e){SAMPLE=null}return SAMPLE}
+function aiHTML(){
+  if(!(window.claude&&claude.use))return '';
+  return `<div class="ai"><label class="f"><span>מה בא לכם לעשות? תארו במילים שלכם</span><textarea id="aiq" rows="2" placeholder="למשל: פעולה על אחריות לז', בחוץ, הקבוצה קצת מפורקת">${esc(AI.q)}</textarea></label>
+    <div class="row"><button class="btn aqua" data-c="ai"${AI.busy?' disabled':''}>${AI.busy?'חושבים...':'רעיונות לפעולה'}</button><span class="small muted">Claude מציע שלושה רעיונות, לפי השכבה, הזמן, התקופה בשנה והמאגר.</span></div>
+    ${AI.err?`<div class="banner warn">${esc(AI.err)}</div>`:''}
+    ${AI.ideas?`<div class="ideas">${AI.ideas.map((d,k)=>`<div class="idea"><b>${esc(d.title)}</b><p class="small">${esc(d.idea)}</p>
+      <ol class="small">${(d.steps||[]).map(s=>`<li><b>${esc(s.t)}</b> (${esc(s.min)} דק'): ${esc(s.what)}</li>`).join('')}</ol>
+      ${(d.links||[]).map(i=>CAT[i]).filter(Boolean).length?`<p class="small">מהמאגר: ${(d.links||[]).map(i=>CAT[i]).filter(Boolean).map(x=>`<a href="${x.u}" target="_blank" rel="noopener">${esc(x.t)} ↗</a>`).join(' · ')}</p>`:''}
+      <button class="btn sm pri" data-c="useidea" data-i="${k}">להשתמש ברעיון הזה</button></div>`).join('')}</div>`:''}</div>`}
+async function runAI(){
+  const q=($('#aiq')||{}).value||AI.q;AI.q=q;
+  if(!q.trim()&&!P.topic){AI.err='כתבו כמה מילים על מה שאתם רוצים.';render();return}
+  const s=await getSample();if(!s){AI.err='הרעיונות מ-Claude לא זמינים כאן. אפשר לחפש במאגר למטה.';render();return}
+  AI.busy=true;AI.err='';render();
+  const per=P.date?curPeriod(new Date(P.date)):curPeriod(),pi=PER_INFO[per]||{};
+  const cat=CAT.map((x,i)=>`${i}:${x.t} [${x.p}]`).join('\n');
+  const prompt=`את/ה עוזר/ת למדריכים צעירים בתנועת הנוער "נוער השומר" לתכנן פעולה.
+הבקשה של המדריך: "${q||P.topic}"
+שכבה: ${P.grade}. אורך: ${P.dur} דקות. ${P.kids?'מספר חניכים: '+P.kids+'. ':''}${P.place?'מקום: '+P.place+'. ':''}
+${P.erech?'הערך שהפעולה מחזקת: '+P.erech+'. ':''}התקופה בשנה: ${per}${pi.theme?' ('+pi.theme+')':''}. ${VALUES.length?'ערכי התנועה: '+VALUES.map(v=>v[0]).join(', ')+'.':''}
+מתודות אפשריות: ${METHODS.map(m=>m.t).join(', ')}.
+מאגר הפעולות של התנועה (מספר:שם [תקופה]):
+${cat}
+
+הציעו 3 רעיונות שונים זה מזה, פשוטים לביצוע על ידי מדריך בן 16, בעברית פשוטה וקצרה.
+לכל רעיון: מבנה של פתיחה, התנסות ועיבוד, כשסכום הדקות שווה ל-${P.dur}. ציינו ציוד פשוט.
+"links": עד 2 מספרים של פעולות מהמאגר שקשורות באמת לרעיון (או רשימה ריקה).
+החזירו JSON בלבד: {"ideas":[{"title":"","idea":"משפט או שניים","goal":"החניכים ירגישו/יבינו...","yaad":"עד סוף הפעולה החניכים...","steps":[{"t":"שם השלב","min":10,"what":"מה עושים","method":"אחת מהמתודות או ריק","gear":"ציוד"}],"questions":"שאלה לסיום","links":[0]}]}`;
+  try{const r=await s.json(prompt,{modelTier:'default'});AI.ideas=(r&&r.ideas||[]).slice(0,3);if(!AI.ideas.length)AI.err='לא התקבלו רעיונות. נסו לנסח אחרת.'}
+  catch(e){AI.err=e&&e.code==='rate_limited'?'יותר מדי בקשות. נסו שוב בעוד דקה.':e&&e.code==='not_granted'?'לא אושר שימוש ב-Claude בדף הזה.':'לא הצלחנו לקבל רעיונות. נסו שוב.'}
+  AI.busy=false;render()}
+function useIdea(k){const d=AI.ideas&&AI.ideas[k];if(!d)return;
+  if(!P.name)P.name=d.title;if(!P.topic)P.topic=AI.q.slice(0,60);
+  if(!P.goal&&d.goal)P.goal=d.goal;if(!P.yaad&&d.yaad)P.yaad=d.yaad;if(!P.questions&&d.questions)P.questions=d.questions;
+  const empty=P.blocks.every(b=>!String(b.what||'').trim());
+  if(empty&&d.steps&&d.steps.length)P.blocks=d.steps.map(s=>({t:s.t||'שלב',min:+s.min||10,what:s.what||'',lead:'',method:METHODS.some(m=>m.t===s.method)?s.method:'',gear:s.gear||''}));
+  const l=(d.links||[]).map(i=>CAT[i]).find(Boolean);if(l&&!P.source)P.source=l;
+  if(P.example)P.example=false;
+  AI.note=empty?'הרעיון נכנס לפעולה. אפשר לערוך אותו במהלך הפעולה (צעד 3).':'השלבים שכתבתם נשארו. הרעיון הוסיף רק שדות ריקים.';
+  render()}
+
+/* ---------- לוח שנתי וערכים ---------- */
+function yearHTML(open){
+  const now=curPeriod();
+  return `<details class="card year"${open?' open':''}><summary><h2>הלוח השנתי והערכים</h2><span class="small muted">עכשיו: ${now}</span></summary>
+    <div class="periods">${PERIODS.map(([p,d])=>{const i=PER_INFO[p]||{};return `<div class="per${p===now?' now':''}"><b>${p}</b><span class="small muted">${esc(d)}</span>${i.theme?`<p class="small">${esc(i.theme)}</p>`:''}${i.dates&&i.dates.length?`<div class="chips">${i.dates.map(x=>`<span class="chip static">${esc(x)}</span>`).join('')}</div>`:''}</div>`}).join('')}</div>
+    ${VALUES.length?`<h3>ערכי התנועה</h3><div class="vals">${VALUES.map(([t,d])=>`<div><b>${esc(t)}</b><span class="small">${esc(d)}</span></div>`).join('')}</div>`:''}
+    ${YEAR_SRC?`<p class="small muted">מקור: <a href="${YEAR_SRC}" target="_blank" rel="noopener">אתר ההדרכה של נוער השומר ↗</a></p>`:''}
+  </details>`}
+
+/* ---------- אירועים של הענן ---------- */
+document.addEventListener('click',async e=>{
+  const rb=e.target.closest('[data-role]');if(rb){document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(b===rb)));return}
+  const sb=e.target.closest('[data-see]');if(sb){const[uid,pid]=sb.dataset.see.split('|');SEE={uid,pid};view='see';render();scrollTo({top:0});return}
+  const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+  if(c==='edit'){REG=true;render();return}
+  if(c==='google'){const st=$('#siSt');try{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});await C.auth.signInWithPopup(pr)}catch(err){
+      if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment')){try{await C.auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider())}catch(e2){st.textContent='הכניסה לא הצליחה. נסו בדפדפן אחר.'}}
+      else if(st&&!(err&&err.code==='auth/popup-closed-by-user'))st.textContent='הכניסה לא הצליחה. נסו שוב.'}return}
+  if(c==='emaillink'){const st=$('#siSt'),em=($('#si-email').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(em)){st.textContent='כתבו מייל תקין.';return}
+    try{await C.auth.sendSignInLinkToEmail(em,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('peula-email',em);st.textContent='נשלח. פתחו את המייל ולחצו על הקישור (בדקו גם בספאם).'}catch(err){st.textContent='לא הצלחנו לשלוח. נסו שוב.'}return}
+  if(c==='signout'){try{await C.auth.signOut()}catch(err){}REG=false;view='home';render();return}
+  if(c==='leadadd'){const st=$('#ldSt'),em=($('#ld-email').value||'').trim().toLowerCase(),role=$('#ld-role').value,ys=$('#ld-ys').value;
+    if(!/^\S+@\S+\.\S+$/.test(em)||!ys){st.textContent='צריך מייל ויישוב.';return}
+    try{await C.db.collection('leaders').doc(em).set({role,ys});st.textContent='נוסף ✓'}catch(err){st.textContent='לא נשמר.'}return}
+  if(c==='leaddel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח?';return}try{await C.db.collection('leaders').doc(b.dataset.e).delete()}catch(err){}return}
+  if(c==='regx'){REG=false;render();return}
+  if(c==='reg'){const st=$('#regSt');
+    const name=$('#rg-name').value.trim(),ysT=$('#rg-ys').value.trim(),group=$('#rg-group').value.trim();
+    let role=C.owner?((document.querySelector('[data-role][aria-pressed="true"]')||{}).dataset?.role||'madrich'):C.grant?C.grant.role:'madrich';
+    if(!name||!ysT){st.textContent='צריך שם ויישוב.';st.style.color='var(--bad)';return}
+    const y=C.ys.find(x=>norm(x.name)===norm(ysT));let ys=y?y.id:ysId(ysT);if(C.grant&&!C.owner)ys=C.grant.ys;
+    try{await C.db.collection('u').doc(C.uid).set({name,ys,ysn:y?y.name:ysT,group,role,joined:(C.me&&C.me.joined)||new Date().toISOString()});ST.me=name;save();REG=false;pushLocal()}
+    catch(err){st.style.color='var(--bad)';st.textContent='ההרשמה לא נשמרה. נסו שוב, ואם זה חוזר, ספרו לאיתי.'}
+    return}
+  if(c==='ysadd'){const n=(b.dataset.n?ysName(b.dataset.n):($('#ysNew')||{}).value||'').trim();if(!n)return;const id=b.dataset.n||ysId(n);try{await C.db.collection('ys').doc(id).set({name:n})}catch(err){}return}
+  if(c==='ysdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח?';return}try{await C.db.collection('ys').doc(b.dataset.id).delete()}catch(err){}return}
+  if(c==='fb'){const st=$('#fbSt'),text=$('#fb-text').value.trim();
+    if(b.dataset.v==='fix'&&!text){st.style.color='var(--bad)';st.textContent='כתבו מה לתקן.';return}
+    const id=SEE.uid+'__'+SEE.pid;
+    try{await C.db.collection('fb/'+C.uid+'/items').doc(id+'__'+Date.now()).set({to:SEE.uid,pid:SEE.pid,verdict:b.dataset.v,text,at:Date.now(),role:roleOf(),ys:C.me.ys});delete FBDRAFT[SEE.uid+SEE.pid];st.style.color='';st.textContent='נשלח ✓'}
+    catch(err){st.style.color='var(--bad)';st.textContent='לא נשמר. נסו שוב.'}return}
+  if(c==='fbai'){const s=await getSample(),st=$('#fbSt');if(!s){st.textContent='לא זמין כאן.';return}
+    const p=(C.team[SEE.uid]||[]).find(x=>x.id===SEE.pid);if(!p)return;const keep=P;P=p;const txt=peulaText();P=keep;
+    st.textContent='כותבים הצעה...';
+    try{const r=await s(`את/ה ${ROLES[roleOf()].t} בנוער השומר, ומלווה מדריך/ה צעיר/ה. קרא/י את הפעולה שתכנן/ה וכתוב/י תשובה קצרה (3-5 משפטים) בעברית פשוטה וחמה: מה טוב בפעולה, ודבר אחד או שניים הכי חשובים לשפר (יעד שאפשר לבדוק, זמנים, מי מוביל, עיבוד, התאמה לחניכים). בלי כותרות ובלי רשימות.\n\nהפעולה:\n${txt}`,{modelTier:'quick'});
+      $('#fb-text').value=r.text.trim();FBDRAFT[SEE.uid+SEE.pid]=r.text.trim();st.textContent='אפשר לערוך ולשלוח.'}catch(err){st.textContent='לא הצלחנו. נסו שוב.'}return}
+  if(c==='ai'){runAI();return}
+  if(c==='useidea'){useIdea(+b.dataset.i);return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='aiq')AI.q=e.target.value;if(e.target.id==='fb-text'&&SEE)FBDRAFT[SEE.uid+SEE.pid]=e.target.value});
+document.addEventListener('change',async e=>{if(e.target.id==='ysView'&&C.owner&&C.me){try{await C.db.collection('u').doc(C.uid).set({...C.me,ys:e.target.value})}catch(err){}}});
+
+/* ============ המאגר בתוך הכלי: קריאה וייבוא של פעולה מוכנה ============ */
+const LIBX={ok:false,at:'',cache:{}};
+let READ=null,READ_BACK='home';
+let LIBP=null;function libAll(){return LIBP||(LIBP=fetch('lib.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{LIBP=null;throw e}))}
+(async()=>{try{const j=(await libAll()).index;
+  if(!j||!Array.isArray(j.items)||!j.items.length)throw 0;
+  CAT.length=0;j.items.forEach(x=>CAT.push({id:x.id,t:String(x.t),u:String(x.u),p:(x.per&&x.per[0])||'',ps:x.per||[],ages:x.ages||[],sum:String(x.sum||''),k:[...(x.topics||[]),...(x.ages||[]),x.sum||''].join(' '),n:x.n}));
+  LIBX.ok=true;LIBX.at=j.at||'';if(view!=='edit'||step===1)render()}catch(e){}})();
+async function libDoc(id){if(LIBX.cache[id])return LIBX.cache[id];const d=(await libAll()).docs[String(id)];if(!d)throw 0;LIBX.cache[id]=d;return d}
+const inPer=(x,per)=>(x.ps&&x.ps.length?x.ps:[x.p]).includes(per);
+function perList(per,grade){return CAT.filter(x=>inPer(x,per)).sort((a,b)=>((b.ages||[]).includes(grade)?1:0)-((a.ages||[]).includes(grade)?1:0)).slice(0,80)}
+const linkify=s=>esc(s).replace(/https:\/\/[^\s<"']+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${/\.(pdf|docx?|pptx?)$/i.test(u)?'קובץ להורדה':/youtu/.test(u)?'סרטון':'קישור'} ↗</a>`);
+const para=s=>String(s||'').split('\n').filter(l=>l.trim()).map(l=>`<p>${linkify(l)}</p>`).join('');
+
+function readHTML(){
+  const d=READ;if(!d)return '';
+  if(d.loading)return `<section class="card"><p>טוענים את הפעולה...</p></section>`;
+  if(d.err)return `<section class="card"><p>לא הצלחנו לטעון את הפעולה.</p><div class="row"><a class="btn" href="${esc(d.u||HS)}" target="_blank" rel="noopener">פתיחה באתר ↗</a><button class="btn" data-c="rback">חזרה</button></div></section>`;
+  const editing=READ_BACK==='edit'&&P&&!P.example;
+  return `<section class="card reader"><header><h2>${esc(d.t)}</h2></header>
+    ${d.sum?`<p class="lead2">${esc(d.sum)}</p>`:''}
+    <div class="chips">${[...(d.ages||[]),...(d.per||[]),...(d.topics||[])].map(t=>`<span class="chip static">${esc(t)}</span>`).join('')}${d.min?`<span class="chip static">${d.min} דקות</span>`:''}</div>
+    <div class="row"><button class="btn aqua big" data-c="imp">${editing?'ייבוא לפעולה שאני בונה':'ייבוא כפעולה חדשה שלי'}</button><button class="btn" data-c="rback">חזרה</button></div>
+    <p class="small muted">הייבוא מעתיק את כל החלקים לפעולה שלך: מטרה, שלבים, שאלות לדיון, דגשים ונספחים. אחר כך מתאימים לקבוצה, קובעים תאריך ושולחים למד"ב.</p>
+    ${d.intro?`<div class="tip">${para(d.intro)}</div>`:''}
+    ${(d.parts||[]).map((p,k)=>`<section class="rpart" style="--bc:var(${BCOL[k%4]})"><h3>חלק ${'אבגדהוזחטי'[k]||k+1}: ${esc(p.t)}</h3>${p.goal?`<p class="pgoal"><b>מטרת החלק:</b> ${linkify(p.goal)}</p>`:''}${para(p.body)}</section>`).join('')}
+    ${d.bottom?`<section class="rpart" style="--bc:var(--aqua)"><h3>שורה תחתונה</h3>${para(d.bottom)}</section>`:''}
+    ${d.tips?`<section class="rpart" style="--bc:var(--warn)"><h3>דגשים לפעולה</h3>${para(d.tips)}</section>`:''}
+    ${d.aids&&d.aids.length?`<section class="rpart" style="--bc:var(--muted)"><h3>עזרים ונספחים</h3>${d.aids.map(u=>`<p>${linkify(u)} <span class="small muted">${esc(decodeURIComponent(u.split('/').pop()||'').slice(0,60))}</span></p>`).join('')}</section>`:''}
+    <p class="small muted">מתוך <a href="${esc(d.u)}" target="_blank" rel="noopener">אתר ההדרכה של נוער השומר ↗</a>${LIBX.at?` · עותק מ-${esc(LIBX.at.split('-').reverse().join('.'))}`:''}</p>
+  </section>
+  <button class="btn aqua big wide" data-c="imp">${editing?'ייבוא לפעולה שאני בונה':'ייבוא כפעולה חדשה שלי'}</button>`}
+function libPageHTML(){
+  const q=libQ.trim(),per=libPer;const list=q?libFind(q):perList(per,'');
+  return `<section class="card"><header><h2>מאגר הפעולות</h2><span class="small muted">${CAT.length} פעולות</span></header>
+    <p class="small muted">כל הפעולות מאתר ההדרכה של נוער השומר, לקריאה כאן ולייבוא כפעולה מוכנה.</p>
+    <label class="f"><span>חיפוש חופשי</span><input id="libq" value="${esc(libQ)}" placeholder="למשל: שוויון, חווה, קבלת החלטות" autocomplete="off"></label>
+    <div class="chips" role="group" aria-label="תקופה בשנה">${PERIODS.map(([p,d])=>`<button class="chip" data-per="${p}" aria-pressed="${!q&&p===per}" title="${d}">${p}${p===curPeriod()?' · עכשיו':''}</button>`).join('')}</div>
+    <div class="lib tall" id="lib">${libHTML(list,q)}</div>
+  </section><button class="btn wide" data-go="home">חזרה</button>`}
+function importDoc(d,into){
+  const p=into||newPeula();
+  p.name=d.t;if(d.topics&&d.topics[0])p.topic=d.topics[0];p.goal=d.sum||p.goal;
+  if(!into&&d.ages&&d.ages.length===1&&GRADES.includes(d.ages[0]))p.grade=d.ages[0];
+  if(d.min){p.dur=DURS.reduce((a,b)=>Math.abs(b-d.min)<Math.abs(a-d.min)?b:a,DURS[0])}
+  const parts=d.parts||[],n=parts.length||1;
+  const minsOf=s=>{let t=0;String(s).replace(/(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*(?:דק|ד')/g,(m,a,b)=>{t+=+(b||a);return m});return t};
+  const found=parts.map(x=>minsOf(x.t+'\n'+x.goal+'\n'+x.body));
+  const even=Math.max(5,Math.round(n0(p.dur)/n/5)*5);
+  p.blocks=parts.map((x,k)=>({t:x.t||('חלק '+(k+1)),min:found.every(m=>m>0&&m<=120)?found[k]:even,what:((x.goal?'מטרת החלק: '+x.goal+'\n':'')+x.body).trim(),lead:'',method:'',gear:''}));
+  if(!p.blocks.length)p.blocks=newPeula().blocks;
+  if(d.bottom){const last=p.blocks[p.blocks.length-1];last.what+=(last.what?'\n\n':'')+'שורה תחתונה: '+d.bottom}
+  const qs=[];parts.forEach(x=>String(x.body).split('\n').forEach(l=>{l=l.replace(/^[\s\-–•*\d.]+/,'').trim();if(/\?$/.test(l)&&l.length<160&&qs.length<6)qs.push(l)}));
+  if(qs.length)p.questions=qs.join('\n');
+  if(d.tips)p.adapt=String(d.tips).replace(/https:\/\/\S+/g,'').replace(/\n{2,}/g,'\n').trim().slice(0,700);
+  p.aids=(d.aids||[]).filter(u=>/^https:\/\//.test(u));
+  p.extraPrep=(p.extraPrep||[]).filter(x=>!x.fromLib);
+  if(p.aids.length)p.extraPrep.push({id:'x'+uid(),t:'הדפסת הנספחים והעזרים של הפעולה',rel:2,fromLib:1});
+  p.source={t:d.t,u:d.u,id:d.id,p:(d.per||[])[0]||''};p.imported=d.id;p.example=false;
+  return p}
+function aidsHTML(){if(!P||!P.aids||!P.aids.length)return '';return `<section class="card"><header><h3>נספחים ועזרים מהמאגר</h3></header>${P.aids.map(u=>`<p>${linkify(u)} <span class="small muted">${esc(decodeURIComponent(u.split('/').pop()||'').slice(0,60))}</span></p>`).join('')}</section>`}
+async function openRead(id,back){READ_BACK=back;const x=CAT.find(c=>c.id===id)||{};READ={loading:true,u:x.u};view='read';render();scrollTo({top:0});
+  try{READ=await libDoc(id)}catch(e){READ={err:true,u:x.u}}if(view==='read')render()}
+document.addEventListener('click',e=>{
+  const rd=e.target.closest('[data-read]');if(rd){openRead(+rd.dataset.read,view==='edit'?'edit':view==='lib'?'lib':'home');return}
+  const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+  if(c==='lib'){view='lib';libQ='';render();scrollTo({top:0});return}
+  if(c==='rback'){view=READ_BACK;render();scrollTo({top:0});return}
+  if(c==='imp'){if(!READ||!READ.parts)return;
+    if(READ_BACK==='edit'&&P&&!P.example){const has=P.blocks.some(x=>String(x.what||'').trim());if(has&&!b.dataset.sure){b.dataset.sure=1;b.textContent='השלבים שכתבת יוחלפו. להמשיך?';return}importDoc(READ,P)}
+    else{P=importDoc(READ,null)}
+    view='edit';step=1;persist();render();scrollTo({top:0});return}
+});
+
+let DL=null;
+(async()=>{try{if(window.claude&&claude.use){DL=await claude.use('downloads');const w=$('#wordBtn');if(w&&DL)w.hidden=false}}catch(e){}})();
+render();
+</script>
+</body></html>
