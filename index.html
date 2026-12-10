@@ -331,9 +331,9 @@ function homeHTML(){
   </div></section>
   ${noWriteNote()}${cloudBar()}
   ${fbs.length?`<section class="card"><header><h2>תשובות שקיבלת</h2></header>${fbs.map(f=>{const p=ST.list.find(x=>x.id===f.pid);return `<div class="fb ${f.verdict}"><b>${esc((C.people[f.by]||{}).name||'')}</b> על <b>${esc(p?p.name||'פעולה':'פעולה')}</b> ${chip(f.verdict==='ok'?'ok':'fix')}<p>${esc(f.text||'')}</p>${p?`<button class="btn sm" data-open="${p.id}">פתיחת הפעולה</button>`:''}</div>`}).join('')}</section>`:''}
-  ${teamHTML()}
+  ${reqHTML()}${teamHTML()}
   ${mine.length?`<section class="card"><header><h2>הפעולות שלי</h2></header><div class="mylist">${mine.map(x=>{const n=nextPrep(x);return `<div class="it"><div><b>${esc(x.name||'פעולה בלי שם')}</b> ${C.me?chip(statusOf(x)):''}<div class="small muted">${esc([x.grade,x.date?fmtD(x.date):'',x.topic].filter(Boolean).join(' · '))}</div>${n?`<div class="meta" style="margin-top:4px"><span class="when ${n.late?'late':n.today?'today':''}">${n.late?'באיחור: ':'הבא: '}${esc(n.t)} · ${dLabel(n)}</span></div>`:''}</div><div class="row"><button class="btn sm pri" data-open="${x.id}">פתיחה</button><button class="btn sm ghost" data-del="${x.id}">מחיקה</button></div></div>`}).join('')}</div></section>`:''}
-  ${r==='madab'&&C.me?'':`  <section class="card"><header><h2>מי המד"ב/ית שלי?</h2></header>
+  ${(r==='madab'||r==='rakaz')&&C.me?'':`  <section class="card"><header><h2>מי המד"ב/ית שלי?</h2></header>
     <p class="small muted">נשמר פעם אחת, וכל פעולה נשלחת אליו/ה בוואטסאפ בלחיצה.</p>
     <div class="grid">
       ${C.me?'':`<label class="f"><span>השם שלי</span><input id="me" data-st="me" value="${esc(ST.me)}" autocomplete="given-name"></label>`}
@@ -533,14 +533,16 @@ function liveHTML(){if(LIVE.off||!LIVE.q)return '';if(LIVE.busy&&!LIVE.res)retur
 const ROLES={
  madrich:{t:'מדריך/ה',d:'בונים פעולה, שולחים למד"ב ומקבלים הערות בחזרה.'},
  mashatz:{t:'מש"צ',d:'מלווים את צוות המדריכים: רואים את הפעולות שלהם, מעירים, ובונים פעולות בעצמכם.'},
- madab:{t:'מד"ב/ית',d:'רואים את כל הפעולות של המדריכים ביישוב, מה באיחור, ומאשרים או מעירים.'}};
+ madab:{t:'מד"ב/ית',d:'רואים את כל הפעולות של המדריכים ביישוב, מה באיחור, ומאשרים או מעירים.'},
+ rakaz:{t:'רכז/ת',d:'אחראים על היישוב: רואים את כל הפעולות, מעירים, ומאשרים מד"בים ומש"צים.'}};
 const C={db:null,user:null,uid:null,owner:false,ready:false,me:null,people:{},ys:[],team:{},fb:{},teamSubs:{},fbSubs:{},pushT:null,err:''};
 let SEE=null,REG=false,FBDRAFT={};
 const roleOf=()=>C.me&&C.me.role||'madrich';
 const ysName=id=>{const y=C.ys.find(x=>x.id===id);if(y)return y.name;const p=Object.values(C.people).find(x=>x.ys===id&&x.ysn);return p?p.ysn:(id||'')};
 const ysId=n=>{let h=5381;for(const ch of norm(n))h=((h*33)^ch.codePointAt(0))>>>0;return 'y'+h.toString(36)};
 const sameYs=uid=>C.me&&C.people[uid]&&C.people[uid].ys===C.me.ys;
-const isLeader=r=>r==='madab'||r==='mashatz';
+const isLeader=r=>r==='madab'||r==='mashatz'||r==='rakaz';
+const canApprove=role=>C.owner||(roleOf()==='rakaz'&&(role==='madab'||role==='mashatz'));
 const STATUS={draft:['טיוטה',''],sent:['נשלחה','today'],ok:['אושרה','ok'],fix:['צריך תיקון','late']};
 function statusOf(p,ownerUid){
   const f=latestFb(ownerUid||C.uid,p.id);
@@ -570,7 +572,7 @@ function onPeople(){
       C.fbSubs[uid]=q.onSnapshot(s=>{C.fb[uid]=s.docs.map(d=>d.data()||{});if(view==='home'||view==='see'||(view==='edit'&&step===4))render()},()=>{});}
   })}
 function resetTeam(){Object.values(C.teamSubs).forEach(u=>{try{u()}catch(e){}});Object.values(C.fbSubs).forEach(u=>{try{u()}catch(e){}});C.teamSubs={};C.fbSubs={};C.team={};C.fb={}}
-function resetAll(){resetTeam();['peopleSub','meSub','minesub','ysSub','leadSub'].forEach(k=>{if(C[k]){try{C[k]()}catch(e){}C[k]=null}});C.people={};C.me=null;C.leaders=[];C.grant=null;C.owner=false;C.err=''}
+function resetAll(){resetTeam();['peopleSub','meSub','minesub','ysSub','leadSub','myReqSub','reqSub'].forEach(k=>{if(C[k]){try{C[k]()}catch(e){}C[k]=null}});C.people={};C.me=null;C.leaders=[];C.grant=null;C.myReq=null;C.reqs=[];C.reqKey=null;C.owner=false;C.err=''}
 
 /* ---------- Firebase: כניסה עם גוגל או בקישור למייל ---------- */
 const FB_CFG=window.FB_CFG||null;
@@ -597,9 +599,28 @@ const FB_CFG=window.FB_CFG||null;
       const prev=C.me;C.me=d.exists?d.data():null;C.ready=true;
       if(C.me&&(!prev||prev.ys!==C.me.ys||prev.role!==C.me.role)){resetTeam();subPeople()}
       if(C.me&&!C.minesub)subMine();
+      if(C.me&&!C.myReqSub)C.myReqSub=db.collection('req').doc(C.uid).onSnapshot(r=>{C.myReq=r.exists?r.data():null;if(view==='home')render()},()=>{});
+      subReqs();
       if(view==='home')render()},e=>{C.ready=true;C.err='לא הצלחנו לקרוא את הפרטים שלך. נסו לרענן.';render()});
   });
 })();
+function subReqs(){
+  const want=C.owner?'all':(C.me&&roleOf()==='rakaz')?C.me.ys:'';
+  if(C.reqKey===want)return;C.reqKey=want;
+  if(C.reqSub){try{C.reqSub()}catch(e){}C.reqSub=null}C.reqs=[];
+  if(!want)return;
+  const q=want==='all'?C.db.collection('req'):C.db.collection('req').where('ys','==',want);
+  C.reqSub=q.onSnapshot(s=>{C.reqs=s.docs.map(d=>({uid:d.id,...(d.data()||{})})).filter(x=>x.uid!==C.uid);if(view==='home')render()},()=>{})}
+function reqHTML(){
+  if(!C.me)return '';
+  const L=(C.reqs||[]).sort((a,b)=>(a.at||0)-(b.at||0));
+  if(!L.length)return '';
+  return `<section class="card"><header><h2>בקשות לאישור</h2><span class="small muted">${L.length}</span></header>
+   <p class="small muted">${C.owner?'כל הבקשות מכל היישובים. רכז/ת היישוב מאשר/ת מד"בים ומש"צים, ואת/ה מאשר/ת רכזים.':'אנשים מהיישוב שביקשו תפקיד. אחרי האישור הם יראו את הפעולות של המדריכים ביישוב.'}</p>
+   <div class="mylist">${L.map(x=>`<div class="it"><div><b>${esc(x.name||'')}</b> מבקש/ת להיות <b>${esc((ROLES[x.role]||{}).t||'')}</b>
+     <div class="small muted">${esc(ysName(x.ys))}${x.at?' · '+esc(new Date(x.at).toLocaleDateString('he-IL')):''}</div></div>
+     ${canApprove(x.role)?`<button class="btn sm aqua" data-c="reqok" data-u="${esc(x.uid)}">אישור</button><button class="btn sm ghost" data-c="reqno" data-u="${esc(x.uid)}">דחייה</button>`:'<span class="small muted">מחכה לאישור של איתי</span>'}</div>`).join('')}</div>
+   <span class="status" id="reqSt" role="status"></span></section>`}
 function subPeople(){
   if(C.peopleSub){try{C.peopleSub()}catch(e){}}
   const q=C.owner?C.db.collection('u'):C.db.collection('u').where('ys','==',C.me.ys);
@@ -628,10 +649,11 @@ function regHTML(){
     <label class="f"><span>יישוב / קן</span><input id="rg-ys" list="ysl" value="${esc(ysName(C.grant&&!C.owner?C.grant.ys:r.ys))}" placeholder="למשל: כפר קיש"${C.grant&&!C.owner?' readonly':''}><datalist id="ysl">${C.ys.map(y=>`<option value="${esc(y.name)}">`).join('')}</datalist></label>
     <label class="f"><span>קבוצה או שכבה</span><input id="rg-group" value="${esc(r.group||'')}" placeholder="למשל: ז' ב"></label>
    </div>
-   ${C.owner?`<div class="f"><span class="small muted" style="font-weight:700">התפקיד שלי</span>
-    <div class="roles">${Object.entries(ROLES).map(([k,v])=>`<button type="button" data-role="${k}" aria-pressed="${r.role===k}"><b>${v.t}</b><span>${v.d}</span></button>`).join('')}</div></div>`
+   ${C.owner||!C.grant?`<div class="f"><span class="small muted" style="font-weight:700">התפקיד שלי</span>
+    <div class="roles">${Object.entries(ROLES).map(([k,v])=>`<button type="button" data-role="${k}" aria-pressed="${(C.myReq&&!C.owner?C.myReq.role:r.role)===k}"><b>${v.t}</b><span>${v.d}</span></button>`).join('')}</div>
+    ${C.owner?'':`<p class="small muted">מדריכים נכנסים מיד. מש"צ ומד"ב צריכים אישור של רכז/ת היישוב, ורכז/ת צריך/ה אישור של איתי. עד האישור נכנסים כמדריך/ה.</p>`}</div>`
     :C.grant?`<div class="banner ok">המייל שלך רשום כ<b>${esc((ROLES[C.grant.role]||ROLES.madrich).t)}</b> ב${esc(ysName(C.grant.ys))}. תראו את הפעולות של המדריכים ביישוב.</div>`
-    :`<p class="small muted">נרשמים כמדריך/ה. מד"ב או מש"צ? בקשו מאיתי להוסיף את המייל שלכם, ותקבלו את התפקיד בכניסה הבאה.</p>`}
+    :''}
    <div class="row"><button class="btn pri" data-c="reg">${C.me?'שמירה':'כניסה'}</button>${C.me?'<button class="btn ghost" data-c="regx">ביטול</button>':''}<span class="status" id="regSt" role="status"></span></div>
   </section>`}
 function cloudBar(){
@@ -639,7 +661,7 @@ function cloudBar(){
   if(!C.ready)return '<p class="small muted">מתחברים...</p>';
   if(!C.uid)return signInHTML();
   if(!C.me||REG)return regHTML();
-  return `<div class="whoami"><div><b>${esc(C.me.name)}</b> · ${ROLES[roleOf()].t} · ${esc(ysName(C.me.ys))}${C.me.group?' · '+esc(C.me.group):''}</div><button class="btn sm ghost" data-c="edit">שינוי</button><button class="btn sm ghost" data-c="signout">יציאה</button><span class="status" id="cloudSt">${esc(C.err)}</span></div>`}
+  return `<div class="whoami"><div><b>${esc(C.me.name)}</b> · ${ROLES[roleOf()].t} · ${esc(ysName(C.me.ys))}${C.me.group?' · '+esc(C.me.group):''}${C.myReq?`<div class="small">ביקשת להיות <b>${esc((ROLES[C.myReq.role]||{}).t||'')}</b>. מחכה לאישור של ${C.myReq.role==='rakaz'?'איתי':'רכז/ת היישוב'}. <button class="btn sm ghost" data-c="reqcancel">ביטול הבקשה</button></div>`:''}</div><button class="btn sm ghost" data-c="edit">שינוי</button><button class="btn sm ghost" data-c="signout">יציאה</button><span class="status" id="cloudSt">${esc(C.err)}</span></div>`}
 function noWriteNote(){return ''}
 
 function teamRows(filter){
@@ -656,8 +678,8 @@ function teamHTML(){
   const line=x=>`<div class="it"><div><b>${esc(x.p.name||'פעולה בלי שם')}</b> ${chip(x.st)}
      <div class="small muted">${esc([x.who&&x.who.name,x.p.group||x.who&&x.who.group,x.p.date?fmtD(x.p.date):'בלי תאריך',x.p.topic].filter(Boolean).join(' · '))}</div>
      ${x.n?`<div class="meta" style="margin-top:4px"><span class="when ${x.n.late?'late':x.n.today?'today':''}">${x.n.late?'באיחור: ':'הבא: '}${esc(x.n.t)} · ${dLabel(x.n)}</span></div>`:''}</div>
-     <button class="btn sm pri" data-see="${x.uid}|${x.p.id}">צפייה ${r==='madab'||r==='mashatz'?'והערה':''}</button></div>`;
-  return `<section class="card"><header><h2>${r==='madab'?'הפעולות ביישוב':'הצוות שלי'}</h2><span class="small muted">${esc(ysName(C.me.ys))}</span></header>
+     <button class="btn sm pri" data-see="${x.uid}|${x.p.id}">צפייה ${isLeader(r)?'והערה':''}</button></div>`;
+  return `<section class="card"><header><h2>${r==='madab'||r==='rakaz'?'הפעולות ביישוב':'הצוות שלי'}</h2><span class="small muted">${esc(ysName(C.me.ys))}</span></header>
     <div class="stats"><div><b>${people.length}</b><span>רשומים ביישוב</span></div><div><b>${rows.length}</b><span>פעולות קרובות</span></div><div class="${wait?'w':''}"><b>${wait}</b><span>מחכות לתשובה</span></div><div class="${late?'l':''}"><b>${late}</b><span>עם הכנה באיחור</span></div></div>
     ${rows.length?`<div class="mylist">${rows.map(line).join('')}</div>`:`<p class="small muted">${people.length?'עוד אין פעולות קרובות.':'עוד אף אחד לא נרשם ליישוב. שלחו למדריכים את הקישור, והם יבחרו את היישוב בהרשמה.'}</p>`}
     ${past.length?`<details><summary class="small" style="cursor:pointer;font-weight:700">פעולות שהיו (${past.length})</summary><div class="mylist" style="margin-top:8px">${past.map(line).join('')}</div></details>`:''}
@@ -670,10 +692,10 @@ function ownerHTML(){
    <div class="chips">${C.ys.map(y=>`<span class="chip static">${esc(y.name)} · ${Object.values(C.people).filter(p=>p.ys===y.id).length} רשומים <button class="btn sm ghost" data-c="ysdel" data-id="${esc(y.id)}" aria-label="הסרת ${esc(y.name)}">×</button></span>`).join('')}</div>
    ${orphanYs().length?`<p class="small">נרשמו גם ל: ${orphanYs().map(n=>`<button class="chip" data-c="ysadd" data-n="${esc(n)}">+ ${esc(ysName(n))}</button>`).join(' ')}</p>`:''}
    <div class="row"><input id="ysNew" placeholder="שם יישוב חדש" style="max-width:240px"><button class="btn" data-c="ysadd">הוספה</button></div>
-   <h3>מד"בים ומש"צים</h3>
-   <p class="small muted">מי שנכנס עם מייל מהרשימה מקבל את התפקיד והיישוב. כל השאר נרשמים כמדריכים.</p>
+   <h3>אישור מראש לפי מייל</h3>
+   <p class="small muted">מי שנכנס עם מייל מהרשימה מקבל את התפקיד והיישוב מיד, בלי לחכות לאישור. כל השאר מבקשים בהרשמה.</p>
    ${(C.leaders||[]).length?`<div class="mylist">${C.leaders.map(l=>`<div class="it"><div><b>${esc(l.email)}</b><div class="small muted">${esc((ROLES[l.role]||{}).t||'')} · ${esc(ysName(l.ys))}</div></div><button class="btn sm ghost" data-c="leaddel" data-e="${esc(l.email)}">הסרה</button></div>`).join('')}</div>`:'<p class="small muted">עוד אין.</p>'}
-   <div class="grid"><input id="ld-email" type="email" placeholder="מייל"><select id="ld-role"><option value="madab">מד"ב/ית</option><option value="mashatz">מש"צ</option></select><select id="ld-ys">${C.ys.map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></div>
+   <div class="grid"><input id="ld-email" type="email" placeholder="מייל"><select id="ld-role"><option value="madab">מד"ב/ית</option><option value="mashatz">מש"צ</option><option value="rakaz">רכז/ת</option></select><select id="ld-ys">${C.ys.map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('')}</select></div>
    <div class="row"><button class="btn" data-c="leadadd">הוספה לרשימה</button><span class="status" id="ldSt" role="status"></span></div>
    <label class="f"><span>צפייה ביישוב</span><select id="ysView">${C.ys.map(y=>`<option value="${esc(y.id)}"${C.me.ys===y.id?' selected':''}>${esc(y.name)}</option>`).join('')}</select></label>
   </section>`}
@@ -778,12 +800,24 @@ document.addEventListener('click',async e=>{
     try{await C.db.collection('leaders').doc(em).set({role,ys});st.textContent='נוסף ✓'}catch(err){st.textContent='לא נשמר.'}return}
   if(c==='leaddel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח?';return}try{await C.db.collection('leaders').doc(b.dataset.e).delete()}catch(err){}return}
   if(c==='regx'){REG=false;render();return}
+  if(c==='reqok'||c==='reqno'){const st=$('#reqSt'),x=(C.reqs||[]).find(q=>q.uid===b.dataset.u);if(!x)return;
+    if(c==='reqno'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='לדחות?';return}
+    try{if(c==='reqok'){if(!canApprove(x.role))return;await C.db.collection('u').doc(x.uid).update({role:x.role})}
+      await C.db.collection('req').doc(x.uid).delete();if(st)st.textContent=c==='reqok'?'אושר ✓':'נדחה'}
+    catch(err){if(st)st.textContent=c==='reqok'?'האישור לא נשמר. אולי הבקשה כבר לא בתוקף, או שהיישוב לא תואם.':'לא נמחק.'}return}
+  if(c==='reqcancel'){try{await C.db.collection('req').doc(C.uid).delete()}catch(err){}return}
   if(c==='reg'){const st=$('#regSt');
     const name=$('#rg-name').value.trim(),ysT=$('#rg-ys').value.trim(),group=$('#rg-group').value.trim();
-    let role=C.owner?((document.querySelector('[data-role][aria-pressed="true"]')||{}).dataset?.role||'madrich'):C.grant?C.grant.role:'madrich';
+    const pick=(document.querySelector('[data-role][aria-pressed="true"]')||{}).dataset?.role||'madrich';
+    let role=C.owner?pick:C.grant?C.grant.role:'madrich';
     if(!name||!ysT){st.textContent='צריך שם ויישוב.';st.style.color='var(--bad)';return}
     const y=C.ys.find(x=>norm(x.name)===norm(ysT));let ys=y?y.id:ysId(ysT);if(C.grant&&!C.owner)ys=C.grant.ys;
-    try{await C.db.collection('u').doc(C.uid).set({name,ys,ysn:y?y.name:ysT,group,role,joined:(C.me&&C.me.joined)||new Date().toISOString()});ST.me=name;save();REG=false;pushLocal()}
+    if(!C.owner&&!C.grant)role=(C.me&&C.me.ys===ys&&pick!=='madrich')?(C.me.role||'madrich'):'madrich';
+    try{await C.db.collection('u').doc(C.uid).set({name,ys,ysn:y?y.name:ysT,group,role,joined:(C.me&&C.me.joined)||new Date().toISOString()});
+      const rq=C.db.collection('req').doc(C.uid);
+      if(!C.owner&&!C.grant&&pick!==role)await rq.set({role:pick,ys,name,at:Date.now()});
+      else if(C.myReq)await rq.delete();
+      ST.me=name;save();REG=false;pushLocal()}
     catch(err){st.style.color='var(--bad)';st.textContent='ההרשמה לא נשמרה. נסו שוב, ואם זה חוזר, ספרו לאיתי.'}
     return}
   if(c==='ysadd'){const n=(b.dataset.n?ysName(b.dataset.n):($('#ysNew')||{}).value||'').trim();if(!n)return;const id=b.dataset.n||ysId(n);try{await C.db.collection('ys').doc(id).set({name:n})}catch(err){}return}
